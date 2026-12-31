@@ -36,7 +36,7 @@ Sprawdzone w grze są tylko trzy pierwsze. **Reszta to ocena z plików gry**, be
 Mają jedno pole „pokonany” w zapisie i arenę w zwykłej lokacji.
 
 - **`BattleScene`:** Roachkeeper Chef, Crawfather, Swamp Shaman, Coral Conch Driller, Kelp Pirate.
-- **Automat albo sam boss:** Bone Flyer Giant, Skull King, Lace (pierwsza i druga walka), Ant Trapper, Widow, Zap Core, Coral Warrior Grey, Last Judge, Dock Foremen, Coral Drillers, Phantom, Seth, First Weaver, Song Knight, White Cloverstag, Blue Angel, Gull, Roof Crab, Moss Mother.
+- **Automat albo sam boss:** Bone Flyer Giant, Skull King, Lace (pierwsza i druga walka), Ant Trapper, Widow, Zap Core, Coral Warrior Grey, Last Judge, Dock Foremen, Coral Drillers, Phantom, Seth, First Weaver, Song Knight, White Cloverstag, Blue Angel, Gull, Moss Mother.
 - **Dogrywana scena:** Bell Beast, Song Golem, Conductor, Sentries.
 
 ### Trudne

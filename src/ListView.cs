@@ -10,12 +10,17 @@ namespace PikselytMod
     {
         private static readonly int[] Healths = System.Enum.GetValues(typeof(BossHealth)).Cast<int>().ToArray(), Damages = System.Enum.GetValues(typeof(BossDamage)).Cast<int>().ToArray();
         private const float Left = -500, Right = 430;
+        /// <summary>Okno siatki, miejsce na narożniki zaznaczenia przy jego brzegach i pas, w którym ikony gasną.</summary>
+        private const float ViewWidth = 864, ViewHeight = 770, ViewY = -12, Edge = 48, BarX = -58;
+        private const int Fading = 40;
         private static readonly Color Faded = new Color(0.5f, 0.5f, 0.52f), Disc = new Color(0.07f, 0.07f, 0.1f), Rim = new Color(0.75f, 0.76f, 0.82f, 0.45f);
 
         private class Avatar { public RectTransform Box; public Image Icon, Rim; }
 
         public readonly CanvasGroup Group;
-        private readonly RectTransform grid, cursor;
+        private readonly RectTransform view, grid, cursor;
+        private readonly RectMask2D mask;
+        private readonly Image track, thumb;
         private readonly Text title, none, keys, name, about, scale, legend, noRecords;
         private readonly Text[] columns;
         private readonly Image portrait;
@@ -24,6 +29,7 @@ namespace PikselytMod
         private int wide = 6;
         private float cell;
         private Vector2 cursorAt;
+        private float scrollAt, scrollMax;
 
         public bool Shown => Group.gameObject.activeSelf;
         public int Columns => wide;
@@ -36,8 +42,16 @@ namespace PikselytMod
             title = Ui.Label(t, 50, Ui.Silk, new Vector2(0, 415), new Vector2(1500, 70));
 
             grid = new GameObject("Ikony", typeof(RectTransform)).GetComponent<RectTransform>();
-            grid.SetParent(t, false);
-            grid.anchoredPosition = new Vector2(Left, -30);
+            view = new GameObject("Okno", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
+            view.SetParent(t, false);
+            view.anchoredPosition = new Vector2(Left, ViewY);
+            view.sizeDelta = new Vector2(ViewWidth, ViewHeight);
+            mask = view.GetComponent<RectMask2D>();
+            grid.SetParent(view, false);
+            track = Ui.Picture(t, new Color(0.75f, 0.76f, 0.82f, 0.22f));
+            track.rectTransform.anchoredPosition = new Vector2(BarX, ViewY);
+            track.rectTransform.sizeDelta = new Vector2(2, ViewHeight - 2 * Edge);
+            thumb = Ui.Picture(t, Ui.Silk);
             cursor = new GameObject("Zaznaczenie", typeof(RectTransform)).GetComponent<RectTransform>();
             cursor.SetParent(grid, false);
             for (int i = 0; i < 4; i++)
@@ -65,7 +79,7 @@ namespace PikselytMod
         /// <summary>Im mniej bossów, tym większe ikony, żeby lista nigdy nie wyglądała na pustą.</summary>
         private void Layout(int count)
         {
-            wide = count <= 6 ? 3 : count <= 16 ? 4 : 6;
+            wide = count <= 6 ? 3 : count <= 12 ? 4 : 6;
             cell = wide == 3 ? 230 : wide == 4 ? 185 : 134;
             while (avatars.Count < count) avatars.Add(NewAvatar());
             int rows = (count + wide - 1) / wide, across = Mathf.Min(count, wide);
@@ -75,6 +89,12 @@ namespace PikselytMod
                 avatars[i].Box.anchoredPosition = new Vector2((i % wide - (across - 1) / 2f) * cell, ((rows - 1) / 2f - i / wide) * cell);
                 avatars[i].Box.sizeDelta = Vector2.one * (cell - 22);
             }
+            scrollMax = Mathf.Max(0, (rows * cell + 2 * Edge - ViewHeight) / 2);
+            mask.softness = new Vector2Int(0, scrollMax > 0 ? Fading : 0);
+            track.enabled = thumb.enabled = scrollMax > 0;
+            float bar = track.rectTransform.sizeDelta.y;
+            thumb.rectTransform.sizeDelta = new Vector2(6, bar * ViewHeight / (ViewHeight + 2 * scrollMax));
+            ScrollTo(scrollAt);
         }
 
         private Avatar NewAvatar()
@@ -111,6 +131,7 @@ namespace PikselytMod
             cursor.gameObject.SetActive(bosses.Count > 0);
             cursor.SetAsLastSibling();
             if (bosses.Count > 0) cursorAt = avatars[selected].Box.anchoredPosition;
+            if (bosses.Count > 0) ShowRow(cursorAt.y);
 
             Boss boss = bosses.Count > 0 ? bosses[selected] : null;
             portrait.sprite = boss != null && boss.Entry ? boss.Entry.EnemySprite : null;
@@ -123,15 +144,41 @@ namespace PikselytMod
             DrawRecords(boss);
         }
 
+        /// <summary>Przesuwa siatkę tylko tyle, żeby cały rząd zaznaczonego bossa był widoczny.</summary>
+        private void ShowRow(float y)
+        {
+            float room = ViewHeight / 2 - Edge - cell / 2;
+            ScrollTo(Mathf.Clamp(scrollAt, -room - y, room - y));
+        }
+
+        private void ScrollTo(float to) => scrollAt = Mathf.Clamp(to, -scrollMax, scrollMax);
+
+        /// <summary>Kółko myszy: przewija o rzędy i nie zmienia zaznaczenia.</summary>
+        public void Scroll(int rows) => ScrollTo(scrollAt + rows * cell);
+
+        /// <summary>Czy kursor jest na pasku przewijania.</summary>
+        public bool OnBar(Vector2 mouse) => scrollMax > 0 && RectTransformUtility.ScreenPointToLocalPointInRectangle(track.rectTransform, mouse, null, out Vector2 at)
+            && Mathf.Abs(at.x) < 16 && Mathf.Abs(at.y) < ViewHeight / 2;
+
+        public void DragBar(Vector2 mouse)
+        {
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(track.rectTransform, mouse, null, out Vector2 at)) return;
+            float way = (track.rectTransform.sizeDelta.y - thumb.rectTransform.sizeDelta.y) / 2;
+            ScrollTo(-at.y / way * scrollMax);
+        }
+
         /// <summary>Narożniki przeskakują na nową ikonę i lekko pulsują, jak w ekwipunku gry.</summary>
         public void Animate(bool jump)
         {
             float t = jump ? 1 : 1 - Mathf.Exp(-22 * Time.unscaledDeltaTime);
             cursor.anchoredPosition = Vector2.Lerp(cursor.anchoredPosition, cursorAt, t);
+            grid.anchoredPosition = new Vector2(0, Mathf.Lerp(grid.anchoredPosition.y, scrollAt, t));
+            float way = (track.rectTransform.sizeDelta.y - thumb.rectTransform.sizeDelta.y) / 2;
+            thumb.rectTransform.anchoredPosition = new Vector2(BarX, ViewY - (scrollMax > 0 ? grid.anchoredPosition.y / scrollMax * way : 0));
             cursor.sizeDelta = Vector2.one * (cell - 26 + 5 * Mathf.Sin(Time.unscaledTime * 4));
         }
 
-        public int IconUnder(Vector2 mouse) => avatars.FindIndex(a => a.Box.gameObject.activeSelf && RectTransformUtility.RectangleContainsScreenPoint(a.Box, mouse, null));
+        public int IconUnder(Vector2 mouse) => !RectTransformUtility.RectangleContainsScreenPoint(view, mouse, null) ? -1 : avatars.FindIndex(a => a.Box.gameObject.activeSelf && RectTransformUtility.RectangleContainsScreenPoint(a.Box, mouse, null));
 
         /// <summary>
         /// Wszystkie ustawienia naraz: w dół zdrowie, w prawo obrażenia, w każdym polu najszybsza wygrana i najszybsza wygrana bez trafienia.

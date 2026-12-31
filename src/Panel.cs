@@ -30,7 +30,7 @@ namespace PikselytMod
         private int selected;
         private float readyAt;
         private From from;
-        private bool busy;
+        private bool busy, dragging;
         private Boss last;
 
         public static bool IsOpen => instance && instance.list.Shown;
@@ -141,7 +141,12 @@ namespace PikselytMod
             else if (a.Up.WasPressed || k != null && k.upArrowKey.wasPressedThisFrame) MoveRow(-1);
 
             Mouse m = Mouse.current;
-            if (m == null || !m.leftButton.wasPressedThisFrame) return;
+            if (m == null) return;
+            float wheel = m.scroll.ReadValue().y;
+            if (wheel != 0) list.Scroll(wheel < 0 ? 1 : -1);
+            dragging = m.leftButton.isPressed && (dragging || m.leftButton.wasPressedThisFrame && list.OnBar(m.position.ReadValue()));
+            if (dragging) { list.DragBar(m.position.ReadValue()); return; }
+            if (!m.leftButton.wasPressedThisFrame) return;
             int hit = list.IconUnder(m.position.ReadValue());
             if (hit == selected) Choose(); else if (hit >= 0) Select(hit);
         }

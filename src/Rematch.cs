@@ -17,7 +17,7 @@ namespace PikselytMod
     /// </summary>
     internal class Rematch : MonoBehaviour
     {
-        private const float AfterWin = 3f;
+        private const float AfterWin = 3f, AfterLastBlow = 1.5f; // tyle widać padającego bossa, zanim pojawi się podsumowanie
 
         private enum Stage { None, Going, Waiting, Fighting, Won, Dying, Concluded, Returning }
 
@@ -31,7 +31,7 @@ namespace PikselytMod
         /// <summary>Walka rozstrzygnięta, Hornet czeka na arenie na wybór z podsumowania.</summary>
         public static bool Concluded => stage == Stage.Concluded;
         /// <summary>Zasłona ekranu: od wyruszenia do chwili, gdy Hornet stoi już przed areną, i w drodze powrotnej.</summary>
-        public static bool Hidden => chained || stage == Stage.Going || stage == Stage.Returning || stage == Stage.Waiting && !placed;
+        public static bool Hidden => chained || stage == Stage.Going || stage == Stage.Returning || stage == Stage.Waiting && (!placed || Entrance.Hidden);
         /// <summary>Bossowie pokonani przed tą walką.</summary>
         public static Boss[] Choices { get; private set; } = new Boss[0];
         /// <summary>Walka rozstrzygnięta: boss, wynik, czas, trafienia, nowy rekord. Hornet jest wtedy jeszcze na arenie.</summary>
@@ -54,6 +54,8 @@ namespace PikselytMod
         private const float DeadLongEnough = 1.5f;
         private static float deadAt = -1, deadSince;
         private static Arena arena;
+        private static PlayMakerFSM story;
+        private static readonly List<PlayMakerFSM> frozen = new List<PlayMakerFSM>();
         private static readonly Dictionary<HealthManager, float> owed = new Dictionary<HealthManager, float>();
         private float nextSearch, wonAt, arrivedAt;
 
@@ -62,7 +64,9 @@ namespace PikselytMod
             var go = new GameObject(ModInfo.Id + ".Rematch") { hideFlags = HideFlags.HideAndDontSave };
             DontDestroyOnLoad(go);
             instance = go.AddComponent<Rematch>();
+            harmony.PatchAll(typeof(Arena.Waves.FirstWave));
             harmony.PatchAll(typeof(HeroDied));
+            foreach (Type t in new[] { typeof(Entrance.Roar), typeof(Entrance.RoarV2), typeof(Entrance.Title), typeof(Entrance.Shield) }) harmony.PatchAll(t);
             harmony.PatchAll(typeof(LeavingRoom));
             harmony.PatchAll(typeof(BossHurt));
             harmony.PatchAll(typeof(HeroHurt));
@@ -94,6 +98,8 @@ namespace PikselytMod
             Hits = 0;
             enemies.Clear(); seen.Clear(); deadAt = -1;
             arena = null;
+            story = null;
+            frozen.Clear();
             owed.Clear();
             placed = kicked = false;
             health = boss.Final ? 100 : HealthPercent;
@@ -156,8 +162,9 @@ namespace PikselytMod
                 else if (Time.unscaledTime - arrivedAt > PlaceLimit) { Log.Error("arena się nie wczytała, Hornet zostaje przy wejściu"); placed = true; }
             }
             if (arena == null) return;
-            if (stage == Stage.Waiting && placed && !kicked && Time.unscaledTime - placedAt > KickDelay) Kick();
-            if (stage == Stage.Waiting && arena.Started)
+            if (stage == Stage.Waiting && placed && !kicked && Time.time - placedAt > KickDelay) Kick();
+            if (stage == Stage.Waiting && placed) Entrance.Watch(arena, Current, this);
+            if (stage == Stage.Waiting && !Entrance.Hidden && (arena.Started || Entrance.Sign != null))
             {
                 stage = Stage.Fighting;
                 HeroController.instance.MaxHealth(); // droga na arenę nie liczy się do walki
@@ -165,7 +172,8 @@ namespace PikselytMod
             if (stage == Stage.Fighting)
             {
                 if (gm.GameState != GameState.PAUSED) Seconds += Time.unscaledDeltaTime;
-                if (arena.Won || Current.TracksWin && Current.IsDefeated || AllDead()) { stage = Stage.Won; wonAt = Time.time; Protect(true); }
+                if (LastBlow()) { stage = Stage.Won; wonAt = Time.time - AfterWin + AfterLastBlow; Protect(true); }
+                else if (arena.Won || Current.TracksWin && Current.IsDefeated || AllDead()) { stage = Stage.Won; wonAt = Time.time; Protect(true); }
             }
             else if (stage == Stage.Won && Time.time - wonAt >= AfterWin) Conclude(Outcome.Won);
         }
@@ -174,28 +182,80 @@ namespace PikselytMod
         private static void Place()
         {
             placed = true;
-            placedAt = Time.unscaledTime;
+            placedAt = Time.time;
+            arena.SkipToBoss(Current);
+            PutAtStart();
+            Entrance.Begin();
+        }
+
+        /// <summary>Stawia Hornet na ziemi w miejscu startu.</summary>
+        internal static void PutAtStart()
+        {
             HeroController hero = HeroController.instance;
-            Vector3 ground = Current.InAir ? (Vector3)Current.Start : hero.FindGroundPoint(Current.Start, true);
+            Vector3 ground = Current.InAir ? (Vector3)Current.Start : Ground(hero);
             hero.transform.position = new Vector3(ground.x, ground.y, hero.transform.position.z);
             hero.Body.linearVelocity = Vector2.zero;
+            hero.SetHazardRespawn(hero.transform.position, hero.cState.facingRight); // z lawy i kolców wraca się na arenę, a nie do wejścia lokacji
             hero.MaxHealth();
             GameManager.instance.cameraCtrl.SnapTo(ground.x, ground.y);
+        }
+
+        /// <summary>Ziemia pod startem, a gdy jest tam przepaść albo bagno, najbliższa ziemia obok.</summary>
+        private static Vector3 Ground(HeroController hero)
+        {
+            const float deep = 8, far = 12;
+            for (float away = 0; away <= far; away += 0.5f)
+                foreach (float x in new[] { away, -away })
+                {
+                    Vector3 at = hero.FindGroundPoint(Current.Start + new Vector2(x, 0), true);
+                    if (Mathf.Abs(at.y - Current.Start.y) > deep) continue;
+                    if (away > 0) Log.Info("pod startem nie ma ziemi, Hornet staje " + x + " obok");
+                    return at;
+                }
+            return Current.Start;
         }
 
         /// <summary>Budzi bossa, który inaczej czekałby na rozmowę.</summary>
         private static void Kick()
         {
             kicked = true;
-            if (Current.Kick == null) return;
+            if (Current.Kick == null || arena.Started) return;
             string[] way = Current.Kick.Split('/');
             PlayMakerFSM fsm = FindObjectsByType<PlayMakerFSM>(FindObjectsSortMode.None).FirstOrDefault(f => f.name == way[0] && f.FsmName == way[1]);
             if (fsm) fsm.SetState(way[2]);
             else Log.Error("nie ma automatu " + Current.Kick);
         }
 
+        /// <summary>Boss dostał ostatni cios. Zatrzymuje go w tej chwili, zanim gra zabierze Hornet do sceny fabularnej.</summary>
+        private static bool LastBlow()
+        {
+            if (!story || story.ActiveStateName != Current.LastBlow.Split('/')[2]) return false;
+            story.enabled = false;
+            frozen.Add(story);
+            return true;
+        }
+
+        /// <summary>
+        /// Po wygranej arena ma zostać taka, jak w walce: bez ławek, nagród i scen, które gra dokłada później.
+        /// Automaty zatrzymanych obiektów wracają do życia przy sprzątaniu, bo część z nich gra używa ponownie.
+        /// </summary>
+        private static void FreezeArena()
+        {
+            foreach (PlayMakerFSM f in FindObjectsByType<PlayMakerFSM>(FindObjectsSortMode.None))
+            {
+                if (!f.enabled || !Current.Rooms.Any(r => string.Equals(r, f.gameObject.scene.name, StringComparison.OrdinalIgnoreCase))) continue;
+                f.enabled = false;
+                frozen.Add(f);
+            }
+        }
+
         private static void Search()
         {
+            if (!story && Current.LastBlow != null)
+            {
+                string[] way = Current.LastBlow.Split('/');
+                story = FindObjectsByType<PlayMakerFSM>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(f => f.name == way[0] && f.FsmName == way[1]);
+            }
             arena = arena ?? Arena.Find(Current);
             foreach (HealthManager h in FindObjectsByType<HealthManager>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (Current.Enemies.Contains(h.name) && !enemies.Contains(h)) { enemies.Add(h); seen.Add(h.name); }
@@ -227,9 +287,11 @@ namespace PikselytMod
             Beaten record = Seconds > 0 ? Records.Add(boss, health, damage, outcome, Seconds, Hits) : Beaten.None;
             dead = outcome == Outcome.Lost;
             stage = Stage.Concluded;
+            Entrance.Stop();
             if (outcome == Outcome.Left || Finished == null) { Leave(null); return; }
             Protect(true);
             PlayerData.instance.disablePause = true;
+            if (outcome == Outcome.Won) FreezeArena();
             if (!dead)
             {
                 HeroController.instance.IgnoreInput();
@@ -286,6 +348,8 @@ namespace PikselytMod
             yield return Arrived();
             gm.NextSceneWillActivate -= RestoreAgain;
             before.RestoreSilk();
+            hero.SetBlockFsmMove(false);
+            GameCameras.instance.HUDIn(); // ostatni cios u części bossów chowa pasek życia
             Forget();
         }
 
@@ -303,6 +367,8 @@ namespace PikselytMod
                     catch (Exception e) { Log.Error("arena, " + root.name + ": " + e.Message); }
                 }
             }
+            foreach (PlayMakerFSM f in frozen) if (f) f.enabled = true;
+            frozen.Clear();
             before.Restore();
             PlayerData.instance.silk = 0;
             PlayerData.instance.silkParts = 0;
@@ -310,6 +376,7 @@ namespace PikselytMod
 
         private static void Forget()
         {
+            Entrance.Stop();
             stage = Stage.None;
             before = null;
             Current = null;
