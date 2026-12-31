@@ -70,18 +70,19 @@ Na niektórych arenach przed bossem idą fale przeciwników. Są częścią walk
 
 1. Usiądź na ławce i wybierz **Walki z bossami** w menu pauzy albo naciśnij **F7**.
 2. Wybierz bossa po ikonie z dziennika łowcy, padem, klawiaturą albo myszą. Obok widać portret, opis i Twoje wyniki przy każdym ustawieniu. Na liście są tylko bossowie pokonani na tym zapisie.
-3. Zaczynasz od razu na arenie, z pełnym życiem, w chwili wejścia bossa. Mod pomija dobieganie i długie wstępy. Przez pierwszą sekundę nic Cię nie zrani. Czas rusza razem z walką i staje, gdy zatrzymasz grę.
-4. Po wygranej i po przegranej podsumowanie pojawia się jeszcze na arenie. **Powtórz** i **Wybierz innego bossa** działają prosto stamtąd, a **Wyjdź** sadza Hornet z powrotem na ławce. Zwykłe wyjście z areny też kończy powtórkę.
+3. Po wybraniu bossa wskaźnik stoi na **Walcz**: zatwierdź jeszcze raz, żeby zacząć. Jeśli chcesz najpierw zmienić walkę, przejdź wyżej, do rodzaju walki, zdrowia albo obrażeń, i ustaw wartość w lewo lub w prawo.
+4. Zaczynasz od razu na arenie, z pełnym życiem, w chwili wejścia bossa. Mod pomija dobieganie i długie wstępy. Przez pierwszą sekundę nic Cię nie zrani. Czas rusza razem z walką i staje, gdy zatrzymasz grę.
+5. Po wygranej i po przegranej podsumowanie pojawia się jeszcze na arenie. **Powtórz** i **Wybierz innego bossa** działają prosto stamtąd, a **Wyjdź** sadza Hornet z powrotem na ławce. Zwykłe wyjście z areny też kończy powtórkę.
 
 Nie tracisz paciorków, nie zostawiasz kokonu i nie dostajesz drugi raz nagród.
 
 ## Ustawienia
 
-W menu głównym gry: **Mody > Walki z bossami**. Pierwsza opcja, **Cały mod**, wyłącza go bez odinstalowywania: gra zachowuje się wtedy tak, jakby moda nie było, a pozostałe ustawienia zostają zapamiętane.
+Rodzaj walki, zdrowie i obrażenia zmienisz od razu po wybraniu bossa. Te same ustawienia są w menu głównym gry: **Mody > Walki z bossami**. Pierwsza opcja, **Cały mod**, wyłącza go bez odinstalowywania: gra zachowuje się wtedy tak, jakby moda nie było, a pozostałe ustawienia zostają zapamiętane.
 
 | Ustawienie | Wartości | Co robi |
 |---|---|---|
-| **Rodzaj walki** | Zwykła walka, Bez trafienia | W walce bez trafienia pierwszy cios od razu kończy próbę. Rodzaj zmienisz też na liście: `Tab`, LB albo L1, albo kliknięcie. |
+| **Rodzaj walki** | Zwykła walka, Bez trafienia | W walce bez trafienia pierwszy cios od razu kończy próbę. Na liście rodzaj przełącza też `Tab`, LB, L1 albo kliknięcie. |
 | **Zdrowie bossa** | 100%, 150%, 200%, 300% | Ile zdrowia ma boss w powtórce. Fazy walki przesuwają się razem z nim. |
 | **Obrażenia bossa** | +0, +1, +2, +3 | O ile masek więcej zabiera cios bossa w zwykłej walce. |
 
@@ -95,7 +96,7 @@ Mod dopasowuje się do języka gry, a po polsku działa razem ze [spolszczeniem]
 
 Działa na Windowsie, z grą w wersji GOG albo Steam. Najpierw zamknij grę.
 
-1. Pobierz [SilksongMody.exe](https://github.com/PikselYT/silksong-mody/releases/latest/download/SilksongMody.exe), wspólny instalator wszystkich [modów PikselYT](https://pikselyt.github.io/silksong-mody/pl/), i uruchom go. Sam znajdzie grę.
+1. Pobierz [SilksongModsHub.exe](https://github.com/PikselYT/silksong-mods-hub/releases/latest/download/SilksongModsHub.exe), wspólny instalator wszystkich [modów PikselYT](https://pikselyt.github.io/silksong-mods-hub/pl/), i uruchom go. Sam znajdzie grę.
 2. Windows pokaże niebieskie okno, bo plik nie ma płatnego podpisu: *Więcej informacji*, potem *Uruchom mimo to*.
 3. Zaznacz pozycję **Walki z bossami** i kliknij przycisk.
 

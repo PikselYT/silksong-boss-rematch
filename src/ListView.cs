@@ -19,6 +19,8 @@ namespace PikselytMod
         private class Avatar { public RectTransform Box; public Image Icon, Rim; }
 
         public readonly CanvasGroup Group;
+        public readonly SetupView Setup;
+        private readonly CanvasGroup cursorGroup;
         private readonly RectTransform view, grid, cursor;
         private readonly RectMask2D mask;
         private readonly Image track, thumb;
@@ -56,6 +58,7 @@ namespace PikselytMod
             thumb = Ui.Picture(t, Ui.Silk);
             cursor = new GameObject("Zaznaczenie", typeof(RectTransform)).GetComponent<RectTransform>();
             cursor.SetParent(grid, false);
+            cursorGroup = cursor.gameObject.AddComponent<CanvasGroup>();
             for (int i = 0; i < 4; i++)
             {
                 Image c = Ui.Art_(cursor, Art.Corner, Vector2.zero, 0.62f);
@@ -72,6 +75,7 @@ namespace PikselytMod
             about = Ui.Label(t, 23, Ui.Dim, new Vector2(Right, -134), new Vector2(860, 96), TextAnchor.UpperCenter);
             about.horizontalOverflow = HorizontalWrapMode.Wrap;
             scale = Ui.Label(t, 26, Ui.Silk, new Vector2(Right, -210), new Vector2(860, 40));
+            Setup = new SetupView(t, Right);
             noRecords = Ui.Label(t, 26, Ui.Dim, new Vector2(Right, -290), new Vector2(860, 40));
             legend = Ui.Label(t, 22, Ui.Dim, new Vector2(Right, -250), new Vector2(860, 34));
             columns = new[] { 90f, 270f, 440f, 610f, 780f }.Select(x => Ui.Label(t, 24, Ui.Silk, new Vector2(x, -358), new Vector2(166, 176), TextAnchor.UpperCenter)).ToArray();
@@ -121,7 +125,8 @@ namespace PikselytMod
         public void Draw(List<Boss> bosses, int selected)
         {
             title.text = Texts.Of(Texts.T.Mod);
-            keys.text = Texts.Of(Texts.T.Keys);
+            keys.text = Texts.Of(Setup.On ? Texts.T.SetupKeys : Texts.T.Keys);
+            cursorGroup.alpha = Setup.On ? 0.35f : 1;
             none.text = bosses.Count == 0 ? Texts.Of(Texts.T.None) : "";
             Layout(bosses.Count);
             for (int i = 0; i < bosses.Count; i++)
@@ -141,10 +146,11 @@ namespace PikselytMod
             portrait.sprite = boss != null && boss.Entry ? boss.Entry.EnemySprite : null;
             portrait.enabled = portrait.sprite;
             name.text = boss != null ? boss.Name : "";
-            about.text = boss != null && boss.Entry ? boss.Entry.Description.ToString() : "";
-            DrawKinds(boss != null);
+            about.text = !Setup.On && boss != null && boss.Entry ? boss.Entry.Description.ToString() : "";
+            DrawKinds(boss != null && !Setup.On);
+            if (boss != null) Setup.Draw(boss, HealthOf(boss), DamageOf(boss)); else Setup.Root.SetActive(false);
             Record now = boss == null ? null : Records.Of(boss, Panel.NoHit, HealthOf(boss), DamageOf(boss));
-            scale.text = boss == null ? "" : Texts.Of(Texts.T.Health) + " " + HealthOf(boss) + "%"
+            scale.text = boss == null || Setup.On ? "" : Texts.Of(Texts.T.Health) + " " + HealthOf(boss) + "%"
                 + (Panel.NoHit ? "" : "     " + Texts.Of(Texts.T.Damage) + " +" + DamageOf(boss))
                 + (now == null ? "" : "     " + Texts.Of(Texts.T.Wins) + " " + now.Wins + "/" + now.Tries);
             DrawRecords(boss);

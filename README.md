@@ -70,18 +70,19 @@ Some arenas send in waves of enemies before the boss. They are part of the fight
 
 1. Sit on a bench and choose **Boss Rematch** in the pause menu, or press **F7**.
 2. Pick a boss by its icon from the Hunter's Journal, with a controller, keyboard or mouse. Next to the icons you see the portrait, the description and your results at each setting. The list has only the bosses you have beaten on this save.
-3. You start in the arena with full health, at the moment the boss enters. The mod skips walking there and the long introductions. For a second after the start nothing can hurt you. The clock starts together with the fight and stops when the game is paused.
-4. After a win or a loss the summary appears while you are still in the arena. **Fight again** and **Choose another boss** work right from there, **Leave** puts Hornet back on the bench. Walking out of the arena also ends the rematch.
+3. After you pick a boss, the cursor stands on **Fight**: confirm once more to start. To change the fight first, go up to the fight type, health or damage, and switch the value with left and right.
+4. You start in the arena with full health, at the moment the boss enters. The mod skips walking there and the long introductions. For a second after the start nothing can hurt you. The clock starts together with the fight and stops when the game is paused.
+5. After a win or a loss the summary appears while you are still in the arena. **Fight again** and **Choose another boss** work right from there, **Leave** puts Hornet back on the bench. Walking out of the arena also ends the rematch.
 
 You lose no rosaries, leave no cocoon and get no rewards a second time.
 
 ## Settings
 
-In the game's main menu: **Mods > Boss Rematch**. The first option, **Whole Mod**, turns the mod off without uninstalling it: the game then behaves as if the mod were not there, and your other settings are kept.
+You change the fight type, health and damage right after picking a boss. The same settings are in the game's main menu: **Mods > Boss Rematch**. The first option, **Whole Mod**, turns the mod off without uninstalling it: the game then behaves as if the mod were not there, and your other settings are kept.
 
 | Setting | Values | What it does |
 |---|---|---|
-| **Fight Type** | Normal fight, No hit | In a no-hit fight, the first hit ends the attempt at once. You can also switch the type on the list: `Tab`, LB or L1, or a click. |
+| **Fight Type** | Normal fight, No hit | In a no-hit fight, the first hit ends the attempt at once. On the list, `Tab`, LB, L1 or a click also switches the type. |
 | **Boss Health** | 100%, 150%, 200%, 300% | How much health the boss has in a rematch. Fight phases scale with it. |
 | **Boss Damage** | +0, +1, +2, +3 | How many extra masks a boss hit takes in a normal fight. |
 
@@ -95,7 +96,7 @@ The mod follows the language of the game: English, German, Spanish, French, Ital
 
 Works on Windows, with the GOG and Steam versions of the game. Close the game first.
 
-1. Download [SilksongMody.exe](https://github.com/PikselYT/silksong-mody/releases/latest/download/SilksongMody.exe), the shared installer of all [PikselYT mods](https://pikselyt.github.io/silksong-mody/), and run it. It finds the game on its own.
+1. Download [SilksongModsHub.exe](https://github.com/PikselYT/silksong-mods-hub/releases/latest/download/SilksongModsHub.exe), the shared installer of all [PikselYT mods](https://pikselyt.github.io/silksong-mods-hub/), and run it. It finds the game on its own.
 2. Windows shows a blue window, because the file has no paid signature: *More info*, then *Run anyway*.
 3. Tick **Boss Rematch** and press the button.
 

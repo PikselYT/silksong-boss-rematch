@@ -39,11 +39,11 @@ namespace PikselytMod
 
             Panel.Kind = Config.Bind("Walki", "RodzajWalki", FightKind.Zwykla, Describe(Texts.T.Kind, Texts.T.KindInfo, null, Texts.T.Normal, Texts.T.Clean));
 
-            var health = Config.Bind("Walki", "ZdrowieBossa", BossHealth.Zwykle, Describe(Texts.T.Health, Texts.T.HealthInfo, "100%|150%|200%|300%"));
+            var health = Panel.Health = Config.Bind("Walki", "ZdrowieBossa", BossHealth.Zwykle, Describe(Texts.T.Health, Texts.T.HealthInfo, "100%|150%|200%|300%"));
             Rematch.HealthPercent = (int)health.Value;
             health.SettingChanged += (s, e) => Rematch.HealthPercent = (int)health.Value;
 
-            var damage = Config.Bind("Walki", "ObrazeniaBossa", BossDamage.Zwykle, Describe(Texts.T.Damage, Texts.T.DamageInfo, "+0|+1|+2|+3"));
+            var damage = Panel.Damage = Config.Bind("Walki", "ObrazeniaBossa", BossDamage.Zwykle, Describe(Texts.T.Damage, Texts.T.DamageInfo, "+0|+1|+2|+3"));
             Rematch.ExtraDamage = (int)damage.Value;
             damage.SettingChanged += (s, e) => Rematch.ExtraDamage = (int)damage.Value;
             Panel.Install();

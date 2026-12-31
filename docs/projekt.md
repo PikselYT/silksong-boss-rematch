@@ -40,7 +40,7 @@ Nowy boss: wpis w tabeli, próba w grze od wejścia do podsumowania, portret w `
 ## Ustalone z właścicielem
 
 - Lista jest w menu pauzy na ławce, wybór po ikonach, obok portret i wyniki. Dłuższa lista się przewija. Skrót F7 zostaje.
-- Dwa rodzaje walki, zwykła i bez trafienia, przełączane na liście. Rekord to najszybsza wygrana, osobno dla rodzaju i ustawień.
+- Dwa rodzaje walki, zwykła i bez trafienia, przełączane na liście. Po wybraniu bossa wskaźnik stoi na „Walcz”, a nad nim są rodzaj walki, zdrowie i obrażenia (`SetupView.cs`). Rekord to najszybsza wygrana, osobno dla rodzaju i ustawień.
 - Licznik jest mały, w prawym górnym rogu. Podsumowanie jest tylko na arenie.
 - Start od razu na arenie, w jej zwykłym stanie, od wejścia bossa.
 - Zwykły przeciwnik wymieniony przez grę w dzienniku nie jest bossem, jeśli nie ma własnej walki.

@@ -23,6 +23,8 @@ namespace PikselytMod
         public static Key Hotkey = Key.F7;
         /// <summary>Wybrany rodzaj walki. Zapamiętuje się w ustawieniach.</summary>
         public static ConfigEntry<FightKind> Kind;
+        public static ConfigEntry<BossHealth> Health;
+        public static ConfigEntry<BossDamage> Damage;
         public static bool NoHit => Kind.Value == FightKind.BezTrafienia;
         private static Panel instance;
         private Font font;
@@ -137,13 +139,20 @@ namespace PikselytMod
         {
             HeroActions a = InputHandler.Instance.inputActions;
             Platform.MenuActions menu = Platform.Current.GetMenuAction(a, ignoreAttack: true);
-            if (menu == Platform.MenuActions.Cancel || a.Pause.WasPressed || k != null && (k.escapeKey.wasPressedThisFrame || k[Hotkey].wasPressedThisFrame)) { Close(); return; }
-            if (menu == Platform.MenuActions.Submit || k != null && k.enterKey.wasPressedThisFrame) { Choose(); return; }
+            bool back = menu == Platform.MenuActions.Cancel || a.Pause.WasPressed || k != null && k.escapeKey.wasPressedThisFrame;
+            if (back && list.Setup.On) { ShowSetup(false); return; }
+            if (back || k != null && k[Hotkey].wasPressedThisFrame) { Close(); return; }
+            if (menu == Platform.MenuActions.Submit || k != null && k.enterKey.wasPressedThisFrame) { if (list.Setup.On) Use(list.Setup.Selected); else ShowSetup(true); return; }
             if (a.PaneLeft.WasPressed || a.PaneRight.WasPressed || k != null && k.tabKey.wasPressedThisFrame) { ChooseKind(!NoHit); return; }
-            if (a.Right.WasPressed || k != null && k.rightArrowKey.wasPressedThisFrame) MoveBy(1);
-            else if (a.Left.WasPressed || k != null && k.leftArrowKey.wasPressedThisFrame) MoveBy(-1);
-            else if (a.Down.WasPressed || k != null && k.downArrowKey.wasPressedThisFrame) MoveRow(1);
-            else if (a.Up.WasPressed || k != null && k.upArrowKey.wasPressedThisFrame) MoveRow(-1);
+            int across = a.Right.WasPressed || k != null && k.rightArrowKey.wasPressedThisFrame ? 1 : a.Left.WasPressed || k != null && k.leftArrowKey.wasPressedThisFrame ? -1 : 0;
+            int down = across != 0 ? 0 : a.Down.WasPressed || k != null && k.downArrowKey.wasPressedThisFrame ? 1 : a.Up.WasPressed || k != null && k.upArrowKey.wasPressedThisFrame ? -1 : 0;
+            if (list.Setup.On)
+            {
+                if (across != 0) Change(list.Setup.Selected, across);
+                else if (down != 0) MoveSetup(down);
+            }
+            else if (across != 0) MoveBy(across);
+            else if (down != 0) MoveRow(down);
 
             Mouse m = Mouse.current;
             if (m == null) return;
@@ -154,8 +163,54 @@ namespace PikselytMod
             if (!m.leftButton.wasPressedThisFrame) return;
             int kind = list.KindUnder(m.position.ReadValue());
             if (kind >= 0) { ChooseKind(kind == 1); return; }
+            Texts.T? row = list.Setup.RowUnder(m.position.ReadValue());
+            if (row != null) { list.Setup.Point(row.Value); Use(row.Value); return; }
             int hit = list.IconUnder(m.position.ReadValue());
-            if (hit == selected) Choose(); else if (hit >= 0) Select(hit);
+            if (hit < 0) return;
+            Select(hit);
+            ShowSetup(true);
+        }
+
+        // ---------- ustawienia walki ----------
+
+        /// <summary>Po wyborze bossa wskaźnik staje na „Walcz”, a wyżej są modyfikatory. Cofnięcie wraca do ikon.</summary>
+        private void ShowSetup(bool on)
+        {
+            if (on && bosses.Count == 0) return;
+            if (on) Ui.PlaySubmit(); else Ui.PlayCancel();
+            list.Setup.Show(on);
+            list.Draw(bosses, selected);
+        }
+
+        private void MoveSetup(int by)
+        {
+            Texts.T before = list.Setup.Selected;
+            list.Setup.Move(by);
+            if (list.Setup.Selected == before) return;
+            Ui.PlayMove();
+            list.Draw(bosses, selected);
+        }
+
+        /// <summary>Zatwierdzenie albo kliknięcie wiersza: „Walcz” zaczyna walkę, a modyfikator przechodzi na następną wartość.</summary>
+        private void Use(Texts.T row)
+        {
+            if (row == Texts.T.Fight) Choose(); else Change(row, 1);
+        }
+
+        private void Change(Texts.T row, int by)
+        {
+            if (row == Texts.T.Kind) { ChooseKind(!NoHit); return; }
+            if (row == Texts.T.Health) Health.Value = Next((BossHealth)Rematch.HealthPercent, by);
+            else if (row == Texts.T.Damage) Damage.Value = Next((BossDamage)Rematch.ExtraDamage, by);
+            else return;
+            Ui.PlayMove();
+            list.Draw(bosses, selected);
+        }
+
+        private static E Next<E>(E now, int by)
+        {
+            var all = (E[])System.Enum.GetValues(typeof(E));
+            return all[(System.Array.IndexOf(all, now) + by + all.Length) % all.Length];
         }
 
         private void ChooseKind(bool noHit)
@@ -229,6 +284,7 @@ namespace PikselytMod
             selected = Mathf.Clamp(selected, 0, Mathf.Max(0, bosses.Count - 1));
             readyAt = Time.unscaledTime + 0.15f; // to samo naciśnięcie, które otworzyło listę, nie wybiera jeszcze walki
             Show(list.Group);
+            list.Setup.Show(false);
             list.Draw(bosses, selected);
             list.Animate(true);
             if (where == From.Summary) summary.Group.gameObject.SetActive(false);
