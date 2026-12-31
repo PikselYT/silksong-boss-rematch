@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boss Rematch, a Silksong mod</title>
+<meta name="description" content="Fight bosses you have already beaten in Hollow Knight: Silksong again. Fight timer, no-hit runs, harder settings and records. Your progress stays as it was.">
+<link rel="canonical" href="https://pikselyt.github.io/silksong-boss-rematch/">
+<link rel="alternate" hreflang="en" href="https://pikselyt.github.io/silksong-boss-rematch/">
+<link rel="alternate" hreflang="pl" href="https://pikselyt.github.io/silksong-boss-rematch/pl/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pikselyt.github.io/silksong-boss-rematch/">
+<meta property="og:title" content="Boss Rematch, a Silksong mod">
+<meta property="og:description" content="Sit on a bench, pick a boss you have beaten and fight it again. With a timer, no-hit tracking and records.">
+<meta property="og:image" content="https://pikselyt.github.io/silksong-boss-rematch/img/og-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hornet fighting Sister Splinter, with the fight time at the bottom of the screen">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/ikona.svg" type="image/svg+xml">
+<script>
+// Pierwsze wejście: polska przeglądarka dostaje polską stronę. Potem liczy się wybór z przełącznika.
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("jezyk"); } catch (e) {}
+  if (saved ? saved === "pl" : /^pl/i.test(navigator.language)) location.replace("pl/" + location.hash);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="gora">
+  <img class="tlo" src="img/walka-en.jpg" alt="Sister Splinter hangs above Hornet. At the bottom of the screen: the boss name, the fight time and the words no hit" width="1600" height="900" fetchpriority="high">
+  <div class="pasek">
+    <a href="https://pikselyt.github.io/silksong-mody/">All Silksong mods</a>
+    <nav class="jezyki" aria-label="Language"><a href="./" data-jezyk="en" lang="en" aria-current="page">English</a><a href="pl/" data-jezyk="pl" lang="pl">Polski</a></nav>
+  </div>
+  <div class="tytul">
+    <h1>Boss Rematch</h1>
+    <p class="lead">A mod for Hollow Knight: Silksong. Fight a boss you have already beaten, as many times as you like. The mod times the fight and shows whether you took a hit.</p>
+    <p class="akcja"><a class="btn" href="https://github.com/PikselYT/silksong-mody/releases/latest/download/SilksongMody.exe">Download installer</a><a href="https://github.com/PikselYT/silksong-boss-rematch/releases/latest">Only this mod</a></p>
+    <p class="drobne">For Windows, with the GOG or Steam version of the game. In the installer, tick Boss Rematch.</p>
+  </div>
+</header>
+
+<main>
+<section class="wybor">
+  <h2>Pick a boss at any bench</h2>
+  <!-- Na telefonie: sam portret z opisem i wynikami, bo w całym ekranie napisy byłyby nieczytelne. -->
+  <picture><source media="(max-width:600px)" srcset="img/lista-en-tel.jpg" width="980" height="900"><img src="img/lista-en.jpg" alt="The boss list: round icons on the left, on the right the portrait of Sister Splinter, her description, the chosen health and damage, and the results" width="1600" height="900"></picture>
+  <div>
+    <p>While Hornet sits on a bench, the pause menu has a new item: Boss Rematch. The <kbd>F7</kbd> key opens the same list.</p>
+    <p>Every boss you have beaten has its icon from the Hunter's Journal. Next to the icons you see the portrait, the description and your results. Choose with a controller, keyboard or mouse.</p>
+    <p>You start right in front of the arena with full health. The clock starts together with the fight.</p>
+  </div>
+</section>
+
+<section class="para odwrotnie">
+  <img src="img/opcje-en.jpg" alt="Boss Rematch settings in the game menu: Boss Health 100% and Boss Damage x1" width="1400" height="700" loading="lazy">
+  <div>
+    <h2>Make it harder</h2>
+    <p>Two settings, in the main menu under Mods, then Boss Rematch:</p>
+    <dl class="wartosci">
+      <div><dt>Boss Health</dt><dd><b>100%</b> <span>150%</span> <span>200%</span> <span>300%</span></dd></div>
+      <div><dt>Boss Damage</dt><dd><b>x1</b> <span>x2</span> <span>x3</span></dd></div>
+    </dl>
+    <p>Fight phases scale with the health, so a boss with 300% changes its behaviour at the same point of the fight as usual.</p>
+    <p>Each combination has its own records: best time, best time without a hit, and wins.</p>
+  </div>
+</section>
+
+<section class="para">
+  <img src="img/wynik-en.jpg" alt="The summary after a fight: portrait, result, time, records, and three options: Fight again, Choose another boss, Leave" width="1260" height="1020" loading="lazy">
+  <div>
+    <h2>After the fight</h2>
+    <p>Win or lose, the summary appears while you are still in the arena: the time, the hits you took and your records.</p>
+    <p>From there you can fight again or choose another boss without going back to the bench. Leave ends the rematch and puts Hornet back on her bench, and so does walking out of the arena.</p>
+  </div>
+</section>
+
+<section class="bossowie" id="bosses">
+  <h2>Bosses</h2>
+  <ul id="lista-bossow" data-img="img/bossowie/"></ul>
+  <noscript><p>The list of bosses is in the <a href="https://github.com/PikselYT/silksong-boss-rematch#bosses">README</a>.</p></noscript>
+  <p class="drobne">In the game you see only the bosses you have beaten on that save.</p>
+</section>
+
+<section class="zapis">
+  <h2>Your progress does not change</h2>
+  <p>The game saves before the fight, and during a rematch the mod blocks saving and achievements. When you return to the bench, everything is as it was. Death costs you no rosaries and leaves no cocoon, and rewards are not given a second time.</p>
+</section>
+
+<section class="instalacja" id="install">
+  <div>
+    <h2>Installation</h2>
+    <ol>
+      <li>Close the game and run <a href="https://github.com/PikselYT/silksong-mody/releases/latest/download/SilksongMody.exe">SilksongMody.exe</a>. It finds the game on its own.</li>
+      <li>Windows shows a blue window, because the file has no paid signature. Choose “More info”, then “Run anyway”.</li>
+      <li>Tick Boss Rematch and press the button.</li>
+    </ol>
+    <p class="drobne">Prefer to download only this mod, or a script you can read before running it? Both are on the <a href="https://github.com/PikselYT/silksong-boss-rematch/releases/latest">release page</a>.</p>
+  </div>
+  <dl>
+    <dt>Update</dt><dd>Open the same installer again. Your settings and records stay.</dd>
+    <dt>Remove</dt><dd>Untick the mod in the installer. Its settings and records are removed too. The mod does not replace game files.</dd>
+    <dt>Languages</dt><dd>The mod follows the language of the game, and in Polish it works with the Polish Translation.</dd>
+    <dt>Tested on</dt><dd>GOG 1.1.33502, on one save in act 3. Not yet tested on Steam, with a real controller, on earlier saves or in Steel Soul mode.</dd>
+  </dl>
+</section>
+</main>
+
+<footer>
+  <h2>Other mods</h2>
+  <p class="linki"><a href="https://pikselyt.github.io/silksong-stats/">Stats</a><a href="https://pikselyt.github.io/silksong-qol/">Quality of Life</a><a href="https://pikselyt.github.io/silksong-po-polsku/">Polish Translation</a><a href="https://pikselyt.github.io/silksong-mody/">All in one installer</a></p>
+  <p class="linki"><a href="https://github.com/PikselYT/silksong-boss-rematch">Source code</a><a href="https://github.com/PikselYT/silksong-boss-rematch/issues">Report a bug</a></p>
+  <p>A fan project by PikselYT, not affiliated with Team Cherry. Hollow Knight: Silksong is the property of Team Cherry.</p>
+</footer>
+<script src="bossowie.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

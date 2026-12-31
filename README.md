@@ -1,43 +1,81 @@
-# Walki z bossami
+# Boss Rematch
 
-Mod do gry Hollow Knight: Silksong. Pozwala jeszcze raz stanąć do walki z bossem, którego już masz pokonanego. Liczy czas i pokazuje, czy obyło się bez trafienia. Po walce wracasz na ławkę z postępem sprzed walki.
+[Polski](README.pl.md) | [Mod page](https://pikselyt.github.io/silksong-boss-rematch/)
 
-**To prototyp z trzema bossami:** Splinter Queen, Broodmother i Cogwork Dancers. Lista pozostałych i plan są w [docs/projekt.md](docs/projekt.md).
+A mod for Hollow Knight: Silksong. Fight a boss you have already beaten again. The mod times the fight and shows whether you took a hit. Afterwards you are back on your bench, with the same progress as before.
 
-## Jak walczyć
+![Hornet fighting Sister Splinter, with the boss name, fight time and the words no hit at the bottom](strona/img/walka-en.jpg)
 
-1. Usiądź na ławce i wybierz **Walki z bossami** w menu pauzy albo naciśnij **F7**.
-2. Wybierz ikonę bossa, padem, klawiaturą albo myszą. Obok widać portret, opis i Twoje wyniki przy każdym ustawieniu trudności.
-3. Zaczynasz tuż przed areną, z pełnym życiem. Czas rusza razem z walką.
-4. Po walce jest podsumowanie: **Powtórz**, **Wybierz innego bossa** albo **Wyjdź**.
+| Boss list (example results) | After the fight |
+|---|---|
+| ![Boss icons on the left, portrait, description and results on the right](strona/img/lista-en.jpg) | ![Summary with the options Fight again, Choose another boss and Leave](strona/img/wynik-en.jpg) |
 
-Rekordy (najlepszy czas, najlepszy czas bez trafienia, wygrane) są w osobnym pliku `BepInEx\config\pikselyt.silksong.bosses.rekordy.txt`, a nie w zapisie gry.
+## Bosses
 
-Wygrana, śmierć i wyjście z areny kończą powtórkę. Nie tracisz paciorków i nie dostajesz drugi raz nagród.
+- Sister Splinter
+- Broodmother
+- Cogwork Dancers
 
-## Instalacja
+The mod is a prototype. The plan for the other bosses is in [docs/projekt.md](docs/projekt.md) (in Polish).
 
-1. Pobierz `SilksongBosses-setup-<wersja>.exe` i uruchom go przy zamkniętej grze. Sam znajdzie grę w wersji Steam albo GOG.
-2. Windows pokaże niebieskie okno, bo plik nie ma płatnego podpisu: *Więcej informacji*, potem *Uruchom mimo to*.
+## How to fight
 
-Wolisz widzieć, co uruchamiasz? Pobierz `SilksongBosses-<wersja>.zip`, wypakuj i uruchom `Zainstaluj.bat`. To ten sam instalator jako zwykły skrypt.
+1. Sit on a bench and choose **Boss Rematch** in the pause menu, or press **F7**.
+2. Pick a boss by its icon from the Hunter's Journal, with a controller, keyboard or mouse. Next to the icons you see the portrait, the description and your results at each setting. The list has only the bosses you have beaten on this save.
+3. You start right in front of the arena with full health. The clock starts together with the fight and stops when the game is paused.
+4. After a win or a loss the summary appears while you are still in the arena. **Fight again** and **Choose another boss** work right from there, **Leave** puts Hornet back on the bench. Walking out of the arena also ends the rematch.
 
-Odinstalowanie: `Odinstaluj.bat` w folderze `BepInEx\plugins\SilksongBosses` w grze. Mod nie podmienia plików gry.
+You lose no rosaries, leave no cocoon and get no rewards a second time.
 
-## Ustawienia
+## Settings
 
-Klawisz **F2** otwiera w grze panel **Mody** z opcjami wszystkich zainstalowanych modów. Ten mod ma tam klawisz listy, zdrowie bossa (100, 150, 200 albo 300%) i jego obrażenia (x1, x2, x3).
+In the game's main menu: **Mods > Boss Rematch**.
 
-## Z innymi modami
+| Setting | Values | What it does |
+|---|---|---|
+| **Boss Health** | 100%, 150%, 200%, 300% | How much health the boss has in a rematch. Fight phases scale with it. |
+| **Boss Damage** | x1, x2, x3 | How many times more masks a boss hit takes. |
 
-Działa obok innych modów na BepInEx 5. Funkcje gry, które zmienia też inny mod, są wypisane w `Player.log`.
+Each combination has its own records: best time, best time without a hit, and wins. Records are separate for each save slot. They are kept in `BepInEx\config\pikselyt.silksong.bosses.rekordy.txt`, not in the game save.
 
-Tylko w czasie powtórki mod zastępuje obsługę śmierci (`GameManager.PlayerDead`), żeby nie było kokonu i utraty paciorków. Przejmuje też wyjście z areny (`GameManager.BeginSceneTransition`) i blokuje zapis gry oraz osiągnięcia.
+The key of the list is changed in `BepInEx\config\pikselyt.silksong.bosses.cfg` (`KlawiszListy` in the `Walki` section), then restart the game.
 
-## Sprawdzone
+The mod follows the language of the game: English, German, Spanish, French, Italian, Portuguese, Russian, Japanese, Korean, Simplified and Traditional Chinese, and Polish with the [Polish translation](https://github.com/PikselYT/silksong-po-polsku). The texts have not been checked by native speakers, so corrections are welcome.
 
-Na wersji GOG, na jednym zapisie 107%. Wygrana, śmierć i wyjście z areny wracają na ławkę. Stan zapisu w pamięci porównano pole po polu: różni się tylko zegar, który tyka także bez walki. Lista rzeczy niesprawdzonych jest w [docs/projekt.md](docs/projekt.md).
+## Installation
 
-## Budowanie
+Works on Windows, with the GOG and Steam versions of the game. Close the game first.
 
-Potrzebne są .NET SDK i gra z BepInEx 5: `powershell -ExecutionPolicy Bypass -File build.ps1 -GameDir "folder gry"`.
+1. Download [SilksongMody.exe](https://github.com/PikselYT/silksong-mody/releases/latest/download/SilksongMody.exe), the shared installer of all [PikselYT mods](https://pikselyt.github.io/silksong-mody/), and run it. It finds the game on its own.
+2. Windows shows a blue window, because the file has no paid signature: *More info*, then *Run anyway*.
+3. Tick **Boss Rematch** and press the button.
+
+Only this mod: download `SilksongBosses-setup-<version>.exe` from the [release page](https://github.com/PikselYT/silksong-boss-rematch/releases/latest) and run it. If you prefer to see what you run, take `SilksongBosses-<version>.zip`, unpack it and run `Zainstaluj.bat`. It is the same installer as a plain script.
+
+## Updating
+
+Open the shared installer again. Settings and records stay.
+
+## Removing
+
+Untick the mod in the shared installer. Its settings and records are removed too. You can also run `Odinstaluj.bat` in `BepInEx\plugins\SilksongBosses` in the game folder; it removes the settings and leaves the file with records. The mod does not replace game files.
+
+## Other mods
+
+Works next to other BepInEx 5 mods. Game functions that another mod changes too are listed in `Player.log`.
+
+During a rematch the mod replaces the handling of death (`GameManager.PlayerDead`), so there is no cocoon and no lost rosaries. It also takes over leaving the arena (`GameManager.BeginSceneTransition`) and blocks saving and achievements. Outside a rematch it leaves them alone.
+
+## Tested
+
+GOG 1.1.33502, on one 107% save in act 3. A win, a loss and leaving the arena all return to the bench. The state of the save in memory was compared field by field: the only difference is the play clock, which also ticks without a fight.
+
+Not tested: a real controller, Steam, Linux, Steel Soul mode and saves from earlier acts. The full list is in [docs/projekt.md](docs/projekt.md) (in Polish).
+
+## Building
+
+You need the .NET SDK and the game with BepInEx 5: `powershell -ExecutionPolicy Bypass -File build.ps1 -GameDir "game folder"`. The mod page is in `strona/`, and its list of bosses is in `strona/bossowie.js`.
+
+## License
+
+The code is under the [MIT license](LICENSE). Components by other authors: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). A fan project, not affiliated with Team Cherry. Hollow Knight: Silksong is the property of Team Cherry.
