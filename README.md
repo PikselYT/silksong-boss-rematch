@@ -4,7 +4,7 @@
 
 A mod for Hollow Knight: Silksong. Fight a boss you have already beaten again. The mod times the fight and shows whether you took a hit. Afterwards you are back on your bench, with the same progress as before.
 
-![Hornet fighting Sister Splinter, with the boss name, fight time and the words no hit at the bottom](strona/img/walka-en.jpg)
+![Hornet fighting Sister Splinter, with the fight time and the words no hit in the top right corner](strona/img/walka-en.jpg)
 
 | Boss list (example results) | After the fight |
 |---|---|
@@ -22,7 +22,7 @@ The mod is a prototype. The plan for the other bosses is in [docs/projekt.md](do
 
 1. Sit on a bench and choose **Boss Rematch** in the pause menu, or press **F7**.
 2. Pick a boss by its icon from the Hunter's Journal, with a controller, keyboard or mouse. Next to the icons you see the portrait, the description and your results at each setting. The list has only the bosses you have beaten on this save.
-3. You start right in front of the arena with full health. The clock starts together with the fight and stops when the game is paused.
+3. You start in the arena with full health, at the moment the boss enters. The mod skips walking there and the long introductions. For a second after the start nothing can hurt you. The clock starts together with the fight and stops when the game is paused.
 4. After a win or a loss the summary appears while you are still in the arena. **Fight again** and **Choose another boss** work right from there, **Leave** puts Hornet back on the bench. Walking out of the arena also ends the rematch.
 
 You lose no rosaries, leave no cocoon and get no rewards a second time.
@@ -50,7 +50,7 @@ Works on Windows, with the GOG and Steam versions of the game. Close the game fi
 2. Windows shows a blue window, because the file has no paid signature: *More info*, then *Run anyway*.
 3. Tick **Boss Rematch** and press the button.
 
-Only this mod: download `SilksongBosses-setup-<version>.exe` from the [release page](https://github.com/PikselYT/silksong-boss-rematch/releases/latest) and run it. If you prefer to see what you run, take `SilksongBosses-<version>.zip`, unpack it and run `Zainstaluj.bat`. It is the same installer as a plain script.
+Only this mod: download `SilksongBosses-setup-<version>.exe` from the [release page](https://github.com/PikselYT/silksong-boss-rematch/releases) and run it. If you prefer to see what you run, take `SilksongBosses-<version>.zip`, unpack it and run `Zainstaluj.bat`. It is the same installer as a plain script.
 
 ## Updating
 

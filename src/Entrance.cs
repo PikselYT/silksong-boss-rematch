@@ -13,7 +13,8 @@ namespace PikselytMod
     /// </summary>
     internal static class Entrance
     {
-        private const float Speed = 4f; // przy szybszym czasie fizyka areny gubi zderzenia
+        /// <summary>Ile razy szybciej leci gra pod zasłoną. Fizyka liczy wtedy więcej kroków, a nie dłuższe, więc nic nie przelatuje przez ściany.</summary>
+        private const float Speed = 8f;
         /// <summary>Boss walczy, a nie zaryczał: tyle sekund gry czekamy, zanim uznamy, że nie ryczy wcale.</summary>
         private const float Silent = 8f;
         /// <summary>Walka nie rusza: po tylu sekundach gry oddajemy sterowanie, żeby gracz mógł ją zacząć sam.</summary>
@@ -29,7 +30,7 @@ namespace PikselytMod
         /// <summary>Po czym poznaliśmy wejście bossa, do dziennika.</summary>
         public static string Sign { get; private set; }
 
-        private static TimeManager.TimeControlInstance rush;
+        private static bool rush;
         private static float volume, since, startedAt, nextNudge, safeUntil;
 
         public static void Begin()
@@ -39,7 +40,7 @@ namespace PikselytMod
             since = Time.time;
             startedAt = -1;
             nextNudge = since + FirstNudge;
-            rush = new TimeManager.TimeControlInstance(Speed, TimeManager.TimeControlInstance.Type.Multiplicative);
+            Rush(true);
             volume = AudioListener.volume;
             AudioListener.volume = 0;
             PlayerData.instance.isInvincible = true;
@@ -79,6 +80,7 @@ namespace PikselytMod
             PlayerData.instance.disablePause = false;
             HeroController.instance.AcceptInput();
             GameCameras.instance.HUDIn(); // część wstępów chowa pasek życia do końca rozmowy
+            Rematch.Dark("odsłonięte");
             Log.Info("wejście bossa: " + (sign ?? "nie nastąpiło") + ", po " + took.ToString("0.0") + " s gry");
         }
 
@@ -92,13 +94,20 @@ namespace PikselytMod
             gm.FadeSceneIn();
         }
 
+        /// <summary>Przyspiesza grę, póki ekran jest czarny. Nie wołać przy zmianie lokacji: Hornet potrafi się wtedy w niej zaklinować na 20 sekund. Można wołać wiele razy.</summary>
+        private static void Rush(bool on)
+        {
+            if (on == rush) return;
+            rush = on;
+            TimeManager.DebugTimeScale = TimeManager.DebugTimeScale; // gra przelicza tempo
+        }
+
         /// <summary>Przywraca czas i dźwięk. Można wołać zawsze.</summary>
         public static void Stop()
         {
+            Rush(false);
             if (!Hidden) return;
             Hidden = false;
-            rush.Release();
-            rush = null;
             AudioListener.volume = volume;
         }
 
@@ -127,7 +136,7 @@ namespace PikselytMod
         {
             Boss boss = Rematch.Current;
             GameObject who = action.Owner;
-            if (!Hidden || boss == null || !who || !(anyone || boss.Enemies.Contains(who.name))) return;
+            if (!Hidden || boss == null || !who || !(anyone || boss.Enemies.Contains(who.name) || who.name == boss.Herald)) return;
             Show(sign);
         }
 
@@ -139,6 +148,10 @@ namespace PikselytMod
 
         [HarmonyPatch(typeof(DisplayBossTitle), nameof(DisplayBossTitle.OnEnter))]
         public static class Title { private static void Prefix(DisplayBossTitle __instance) => Heard(__instance, "tytuł", true); }
+
+        /// <summary>Gra bez trybu kodów obcina każde tempo powyżej zwykłego, więc nasze dokładamy po niej.</summary>
+        [HarmonyPatch(typeof(TimeManager), "UpdateTimeScale")]
+        public static class Faster { private static void Postfix() { if (rush && Time.timeScale > 0 && Time.timeScale <= 1) Time.timeScale *= Speed; } }
 
         /// <summary>Pod zasłoną nic nie rani. Wpis w dzienniku zdradza, że miejsce startu jest złe.</summary>
         [HarmonyPatch(typeof(HeroController), nameof(HeroController.TakeDamage))]

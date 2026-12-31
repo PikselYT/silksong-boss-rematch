@@ -4,7 +4,7 @@
 
 Mod do gry Hollow Knight: Silksong. Pozwala jeszcze raz stanąć do walki z bossem, którego już masz pokonanego. Mierzy czas i pokazuje, czy obyło się bez trafienia. Potem wracasz na swoją ławkę z postępem sprzed walki.
 
-![Hornet walczy z Siostrą Drzazgą, na dole imię bossa, czas walki i napis bez trafienia](strona/img/walka-pl.jpg)
+![Hornet walczy z Siostrą Drzazgą, w prawym górnym rogu czas walki i napis bez trafienia](strona/img/walka-pl.jpg)
 
 | Lista bossów (przykładowe wyniki) | Po walce |
 |---|---|
@@ -22,7 +22,7 @@ Mod jest prototypem. Plan dla pozostałych bossów jest w [docs/projekt.md](docs
 
 1. Usiądź na ławce i wybierz **Walki z bossami** w menu pauzy albo naciśnij **F7**.
 2. Wybierz bossa po ikonie z dziennika łowcy, padem, klawiaturą albo myszą. Obok widać portret, opis i Twoje wyniki przy każdym ustawieniu. Na liście są tylko bossowie pokonani na tym zapisie.
-3. Zaczynasz tuż przed areną, z pełnym życiem. Czas rusza razem z walką i staje, gdy zatrzymasz grę.
+3. Zaczynasz od razu na arenie, z pełnym życiem, w chwili wejścia bossa. Mod pomija dobieganie i długie wstępy. Przez pierwszą sekundę nic Cię nie zrani. Czas rusza razem z walką i staje, gdy zatrzymasz grę.
 4. Po wygranej i po przegranej podsumowanie pojawia się jeszcze na arenie. **Powtórz** i **Wybierz innego bossa** działają prosto stamtąd, a **Wyjdź** sadza Hornet z powrotem na ławce. Zwykłe wyjście z areny też kończy powtórkę.
 
 Nie tracisz paciorków, nie zostawiasz kokonu i nie dostajesz drugi raz nagród.
@@ -50,7 +50,7 @@ Działa na Windowsie, z grą w wersji GOG albo Steam. Najpierw zamknij grę.
 2. Windows pokaże niebieskie okno, bo plik nie ma płatnego podpisu: *Więcej informacji*, potem *Uruchom mimo to*.
 3. Zaznacz pozycję **Walki z bossami** i kliknij przycisk.
 
-Tylko ten mod: pobierz `SilksongBosses-setup-<wersja>.exe` ze [strony wydania](https://github.com/PikselYT/silksong-boss-rematch/releases/latest) i uruchom go. Wolisz widzieć, co uruchamiasz? Pobierz `SilksongBosses-<wersja>.zip`, wypakuj i uruchom `Zainstaluj.bat`. To ten sam instalator jako zwykły skrypt.
+Tylko ten mod: pobierz `SilksongBosses-setup-<wersja>.exe` ze [strony wydania](https://github.com/PikselYT/silksong-boss-rematch/releases) i uruchom go. Wolisz widzieć, co uruchamiasz? Pobierz `SilksongBosses-<wersja>.zip`, wypakuj i uruchom `Zainstaluj.bat`. To ten sam instalator jako zwykły skrypt.
 
 ## Aktualizacja
 

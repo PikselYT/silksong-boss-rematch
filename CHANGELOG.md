@@ -9,7 +9,7 @@
 * Two records for every boss at every setting: the fastest win and the fastest win without a hit.
 * A summary in the arena after the fight: fight again, choose another boss or leave.
 * A timer and a hit counter in the corner of the screen during the fight.
-* You start right in front of the arena with full health. Your progress in the game does not change.
+* 43 fights from all three acts. You start in the arena with full health, at the moment the boss enters. Your progress in the game does not change.
 * **Whole Mod**, the first option, turns the mod off without uninstalling it.
 * Texts in every language of the game and in Polish.
 
@@ -22,6 +22,6 @@
 * Dwa rekordy każdego bossa przy każdym ustawieniu: najszybsza wygrana i najszybsza wygrana bez trafienia.
 * Podsumowanie na arenie po walce: powtórz, wybierz innego bossa albo wyjdź.
 * Licznik czasu i trafień w rogu ekranu w trakcie walki.
-* Start tuż przed areną, z pełnym życiem. Postęp w grze się nie zmienia.
+* 43 walki ze wszystkich trzech aktów. Start od razu na arenie, z pełnym życiem, w chwili wejścia bossa. Postęp w grze się nie zmienia.
 * Pierwsza opcja, **Cały mod**, wyłącza go bez odinstalowywania.
 * Napisy w każdym języku gry i po polsku.

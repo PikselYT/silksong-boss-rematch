@@ -66,7 +66,7 @@ namespace PikselytMod
             instance = go.AddComponent<Rematch>();
             harmony.PatchAll(typeof(Arena.Waves.FirstWave));
             harmony.PatchAll(typeof(HeroDied));
-            foreach (Type t in new[] { typeof(Entrance.Roar), typeof(Entrance.RoarV2), typeof(Entrance.Title), typeof(Entrance.Shield) }) harmony.PatchAll(t);
+            foreach (Type t in new[] { typeof(Entrance.Roar), typeof(Entrance.RoarV2), typeof(Entrance.Title), typeof(Entrance.Shield), typeof(Entrance.Faster) }) harmony.PatchAll(t);
             harmony.PatchAll(typeof(LeavingRoom));
             harmony.PatchAll(typeof(BossHurt));
             harmony.PatchAll(typeof(HeroHurt));
@@ -105,6 +105,7 @@ namespace PikselytMod
             health = boss.Final ? 100 : HealthPercent;
             damage = boss.Final ? 1 : DamageMultiplier;
             stage = Stage.Going;
+            darkFrom = Time.realtimeSinceStartup;
             instance.StartCoroutine(instance.Go());
             return true;
         }
@@ -119,6 +120,7 @@ namespace PikselytMod
 
             try
             {
+                Dark("zapis gry");
                 before = Snapshot.Take();
                 SaveGuard.Blocked = true;
                 Current.Forget();
@@ -132,12 +134,13 @@ namespace PikselytMod
                     EntryGateName = Current.Gate,
                     WaitForSceneTransitionCameraFade = true,
                     Visualization = GameManager.SceneLoadVisualizations.Default,
-                    AlwaysUnloadUnusedAssets = true
+                    AlwaysUnloadUnusedAssets = false // gra i tak sprząta, gdy pamięci jest mało; za każdym razem to sekunda czarnego ekranu więcej
                 }));
             }
             catch (Exception e)
             {
                 Log.Error("nie udało się ruszyć na arenę: " + e);
+                Entrance.Stop();
                 before?.Restore();
                 SaveGuard.Blocked = false;
                 HeroController.instance.RegainControl();
@@ -145,6 +148,7 @@ namespace PikselytMod
                 yield break;
             }
             yield return Arrived();
+            Dark("Hornet weszła");
             if (stage == Stage.Going) { arrivedAt = Time.unscaledTime; stage = Stage.Waiting; }
         }
 
@@ -159,7 +163,7 @@ namespace PikselytMod
             if (stage == Stage.Waiting && !placed)
             {
                 if (arena != null) Place();
-                else if (Time.unscaledTime - arrivedAt > PlaceLimit) { Log.Error("arena się nie wczytała, Hornet zostaje przy wejściu"); placed = true; }
+                else if (Time.unscaledTime - arrivedAt > PlaceLimit) { Log.Error("arena się nie wczytała, Hornet zostaje przy wejściu"); placed = true; Entrance.Stop(); }
             }
             if (arena == null) return;
             if (stage == Stage.Waiting && placed && !kicked && Time.time - placedAt > KickDelay) Kick();
@@ -178,11 +182,16 @@ namespace PikselytMod
             else if (stage == Stage.Won && Time.time - wonAt >= AfterWin) Conclude(Outcome.Won);
         }
 
+        private static float darkFrom;
+        /// <summary>Ile prawdziwych sekund gracz patrzy już na czarny ekran, do dziennika.</summary>
+        internal static void Dark(string step) => Log.Info("ciemno " + (Time.realtimeSinceStartup - darkFrom).ToString("0.00") + " s: " + step);
+
         /// <summary>Przenosi Hornet z wejścia lokacji tuż przed arenę, z pełnym zdrowiem.</summary>
         private static void Place()
         {
             placed = true;
             placedAt = Time.time;
+            Dark("na miejscu");
             arena.SkipToBoss(Current);
             PutAtStart();
             Entrance.Begin();

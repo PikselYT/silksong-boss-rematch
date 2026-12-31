@@ -66,7 +66,7 @@ namespace PikselytMod
                 Control = "Boss Scene/Control", Idle = new[] { "Init", "Pause", "Check State", "State 1", "State 2", "Encountered", "Unencountered", "Speak Pause", "Speak Ready" }, Over = new[] { "Defeat", "Sequence End", "Set Sequence Completed" }, LastBlow = "Spinner Boss/Control/Death Stagger", Items = new[] { "Bellshrine Sequence Bellhart" }, Rooms = new[] { "Belltown_Shrine" } },
             new Boss { Journal = "Roachkeeper Chef", Scene = "Dust_Chef", Gate = "left1", Start = new Vector2(39, 35.5f), Defeated = "defeatedRoachkeeperChef",
                 Hiding = new[] { "roachkeeperChefCorpsePrepared", "blackThreadWorld" }, Enemies = new[] { "Roachkeeper Chef (1)" }, Kick = "Kitchen Pipe Gong/Gong Hit Reaction/Hit Wait",
-                Rooms = new[] { "Dust_Chef" } },
+                NoRoar = true, AllWaves = true, Rooms = new[] { "Dust_Chef" } },
             new Boss { Journal = "Phantom", Scene = "Organ_01", Gate = "left1", Start = new Vector2(82, 104.5f), Defeated = "defeatedPhantom",
                 Hiding = new[] { "blackThreadWorld" }, Enemies = new[] { "Phantom" },
                 Control = "Phantom/Control", Idle = new[] { "Pause", "Init", "Dormant" }, Over = new[] { "Clash Cutscene", "Blood Stream", "Death Steam", "Death Explode", "Fade To Black", "UI Msg", "Set Data" }, LastBlow = "Phantom/Control/Final Parry", Rooms = new[] { "Organ_01" } },
@@ -76,11 +76,8 @@ namespace PikselytMod
             new Boss { Journal = "Song Knight", Scene = "Hang_17b", Gate = "left1", Start = new Vector2(36.5f, 4.5f), Defeated = "defeatedSongChevalierBoss",
                 Encountered = new[] { "encounteredSongChevalierBoss" }, Hiding = new[] { "blackThreadWorld" }, Enemies = new[] { "Song Knight" },
                 Control = "Song Knight/Control", Idle = new[] { "Pause", "Get Ref", "Init", "Encountered", "Enc Dormant", "Sleeping", "Hornet Call", "Call End" }, Over = new string[0], Rooms = new[] { "Hang_17b" } },
-            new Boss { Journal = "Song Heavy Sentry", Scene = "Hang_04", Gate = "left1", Start = new Vector2(18, 4.5f), Defeated = "hang04Battle",
-                Hiding = new[] { "blackThreadWorld" }, Enemies = new[] { "Song Heavy Sentry", "Song Heavy Sentry (2)", "Song Heavy Sentry (3)" },
-                AllWaves = true, NoRoar = true, Rooms = new[] { "Hang_04", "Hang_04_boss" } },
             new Boss { Journal = "Conductor Boss", Scene = "Ward_02", Gate = "bot1", Start = new Vector2(52, 9.5f), Defeated = "wardBossDefeated",
-                Encountered = new[] { "wardBossEncountered", "wardBossHatchOpened" }, Enemies = new[] { "Conductor Boss" },
+                Encountered = new[] { "wardBossEncountered", "wardBossHatchOpened" }, Hiding = new[] { "wardWoken" }, Enemies = new[] { "Conductor Boss" },
                 Control = "Boss Scene/Control", Idle = new[] { "Init", "Idle" }, Over = new[] { "Death Steam", "Death Explode", "Silk Heart", "Battle End", "Open Gate" }, Rooms = new[] { "Ward_02", "Ward_02_boss" } },
             new Boss { Checked = true, Journal = "Clockwork Dancer", Revives = true, Scene = "Cog_Dancers", Gate = "right1", Start = new Vector2(41.5f, 5), Defeated = "defeatedCogworkDancers",
                 Encountered = new[] { "encounteredCogworkDancers" }, Hiding = new[] { "blackThreadWorld" }, Enemies = new[] { "Dancer A", "Dancer B" },
@@ -89,13 +86,13 @@ namespace PikselytMod
                 Encountered = new[] { "encounteredTrobbio" }, Hiding = new[] { "defeatedTormentedTrobbio", "tormentedTrobbioLurking", "trobbioCleanedUp", "blackThreadWorld" }, Enemies = new[] { "Trobbio" },
                 Control = "Trobbio/Control", Idle = new[] { "Init", "State", "Wait", "Wait Refight" }, Over = new[] { "Death Hit", "Death Fling", "Death Air", "Death Land" }, Rooms = new[] { "Library_13" } },
             new Boss { Checked = true, Journal = "Slab Fly Broodmother", Scene = "Slab_16b", Gate = "left1", Start = new Vector2(65.6f, 10.2f), Defeated = "defeatedBroodMother",
-                Enemies = new[] { "Slab Fly Broodmother" }, Rooms = new[] { "Slab_16b" } },
+                Enemies = new[] { "Slab Fly Broodmother" }, NoRoar = true, AllWaves = true, Rooms = new[] { "Slab_16b" } },
             new Boss { Journal = "Swamp Shaman", Scene = "Shadow_18", Gate = "right1", Start = new Vector2(66, 11), Defeated = "DefeatedSwampShaman",
                 Enemies = new[] { "Swamp Shaman" },
-                Rooms = new[] { "Shadow_18" } },
+                NoRoar = true, AllWaves = true, Rooms = new[] { "Shadow_18" } },
             new Boss { Journal = "Crawfather", Scene = "Room_CrowCourt_02", Gate = "top1", Start = new Vector2(23, 22), Defeated = "defeatedCrowCourt",
                 Encountered = new[] { "encounteredCrowCourt" }, Enemies = new[] { "Crawfather" },
-                Rooms = new[] { "Room_CrowCourt_02" } },
+                NoRoar = true, AllWaves = true, Rooms = new[] { "Room_CrowCourt_02" } },
             new Boss { Journal = "Coral Conch Driller Giant", Scene = "Coral_27", Gate = "left1", Start = new Vector2(21, 33.5f), Defeated = "defeatedCoralDrillerSolo",
                 Encountered = new[] { "encounteredCoralDrillerSolo" }, Enemies = new[] { "Coral Conch Driller Giant Solo" },
                 Rooms = new[] { "Coral_27" } },
@@ -116,7 +113,7 @@ namespace PikselytMod
                 Control = "Seth/Control", Idle = new[] { "Pause", "Init", "Dormant", "Set Refight", "Rest Idle", "Convo Check", "Convo 1", "Convo Repeat", "Taunt Check 2", "Sing", "Sing End" }, Over = new[] { "Death" }, Rooms = new[] { "Shellwood_22" } },
             new Boss { Journal = "Pirate Boss Kelp", Scene = "Bay_Cave_11", Gate = "left1", Start = new Vector2(168, 53.5f), Defeated = "defeatedKelpPirateCrew",
                 Encountered = new[] { "encounteredKelpPirateCrew" }, Enemies = new[] { "Bay Pirate Hulk Kelp Variant" },
-                Kick = "Inspect Region/Control/Restart Battle", Rooms = new[] { "Bay_Cave_11" } },
+                Kick = "Inspect Region/Control/Restart Battle", NoRoar = true, AllWaves = true, Rooms = new[] { "Bay_Cave_11" } },
             new Boss { Journal = "Blueblood Angel", Scene = "Bay_Cave_10", Gate = "right1", Start = new Vector2(43, 12.5f), Defeated = "defeatedBlueAngel",
                 Encountered = new[] { "encounteredBlueAngel" }, Enemies = new[] { "Blue Angel" },
                 Control = "Boss Scene/Intro Sequence", Idle = new[] { "Init", "Unencountered", "Encountered" }, Over = new[] { "Fade Arena Out" }, Rooms = new[] { "Bay_Cave_10" } },
@@ -163,7 +160,7 @@ namespace PikselytMod
             new Boss { Journal = "Silk Boss", Final = true, Scene = "Cradle_03", Gate = "left2", Start = new Vector2(38, 134),
                 Encountered = new[] { "encounteredSilk" }, Hiding = new[] { "soulSnareReady" }, Enemies = new[] { "Silk Boss" }, Kick = "Challenge Region/Challenge/Take Control",
                 Intro = "Silk Boss/Control", Idle = new[] { "Init", "Dormant", "Ready" }, Control = "Silk Boss/Phase Control", Over = new[] { "Death Hit", "Death Type", "Start Death Sequence", "Disappear" }, LastBlow = "Silk Boss/Phase Control/Death Hit", Rooms = new[] { "Cradle_03" } },
-            new Boss { Journal = "Lost Lace", Final = true, Scene = "Abyss_Cocoon", Gate = "door_entry", Start = new Vector2(40, 5.6f),
+            new Boss { Journal = "Lost Lace", Final = true, Scene = "Abyss_Cocoon", Gate = "door_entry", Start = new Vector2(29, 5.6f), Herald = "Intro Control",
                 Encountered = new[] { "EncounteredLostLace" }, Enemies = new[] { "Lost Lace Boss" },
                 Control = "Lost Lace Boss/Control", Idle = new[] { "Pause", "Init", "Dormant" }, Over = new string[0], LastBlow = "Superjump Sequence/Control/Start Pause", Rooms = new[] { "Abyss_Cocoon" } }
         };
@@ -203,6 +200,9 @@ namespace PikselytMod
 
         /// <summary>„Obiekt/automat/stan/sygnał": gdy wstęp stanie w tym stanie, dostaje sygnał, który normalnie daje gracz przyciskiem.</summary>
         public string Then;
+
+        /// <summary>Obiekt, który ryczy w imieniu bossa, gdy sam boss jest jeszcze schowany.</summary>
+        public string Herald;
 
         /// <summary>Boss wchodzi bez ryku i bez tytułu, walkę widać od pierwszego ruchu.</summary>
         public bool NoRoar;
