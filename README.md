@@ -29,14 +29,14 @@ You lose no rosaries, leave no cocoon and get no rewards a second time.
 
 ## Settings
 
-In the game's main menu: **Mods > Boss Rematch**.
+In the game's main menu: **Mods > Boss Rematch**. The first option, **Whole Mod**, turns the mod off without uninstalling it: the game then behaves as if the mod were not there, and your other settings are kept.
 
 | Setting | Values | What it does |
 |---|---|---|
 | **Boss Health** | 100%, 150%, 200%, 300% | How much health the boss has in a rematch. Fight phases scale with it. |
 | **Boss Damage** | x1, x2, x3 | How many times more masks a boss hit takes. |
 
-Each combination has its own records: best time, best time without a hit, and wins. Records are separate for each save slot. They are kept in `BepInEx\config\pikselyt.silksong.bosses.rekordy.txt`, not in the game save.
+Every boss has two records at each of the 12 combinations: the fastest win and the fastest win without a hit. The list shows them all at once. Records are separate for each save slot. They are kept in `BepInEx\config\pikselyt.silksong.bosses.rekordy.txt`, not in the game save.
 
 The key of the list is changed in `BepInEx\config\pikselyt.silksong.bosses.cfg` (`KlawiszListy` in the `Walki` section), then restart the game.
 

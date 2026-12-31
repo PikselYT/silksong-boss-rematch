@@ -29,14 +29,14 @@ Nie tracisz paciorków, nie zostawiasz kokonu i nie dostajesz drugi raz nagród.
 
 ## Ustawienia
 
-W menu głównym gry: **Mody > Walki z bossami**.
+W menu głównym gry: **Mody > Walki z bossami**. Pierwsza opcja, **Cały mod**, wyłącza go bez odinstalowywania: gra zachowuje się wtedy tak, jakby moda nie było, a pozostałe ustawienia zostają zapamiętane.
 
 | Ustawienie | Wartości | Co robi |
 |---|---|---|
 | **Zdrowie bossa** | 100%, 150%, 200%, 300% | Ile zdrowia ma boss w powtórce. Fazy walki przesuwają się razem z nim. |
 | **Obrażenia bossa** | x1, x2, x3 | Ile razy więcej masek zabiera cios bossa. |
 
-Każde połączenie ustawień ma osobne rekordy: najlepszy czas, najlepszy czas bez trafienia i liczbę wygranych. Rekordy są osobne dla każdego miejsca zapisu. Leżą w pliku `BepInEx\config\pikselyt.silksong.bosses.rekordy.txt`, a nie w zapisie gry.
+Każdy boss ma dwa rekordy przy każdym z 12 połączeń ustawień: najszybszą wygraną i najszybszą wygraną bez trafienia. Lista pokazuje wszystkie naraz. Rekordy są osobne dla każdego miejsca zapisu. Leżą w pliku `BepInEx\config\pikselyt.silksong.bosses.rekordy.txt`, a nie w zapisie gry.
 
 Klawisz listy zmienisz w `BepInEx\config\pikselyt.silksong.bosses.cfg` (`KlawiszListy` w sekcji `Walki`), potem uruchom grę od nowa.
 

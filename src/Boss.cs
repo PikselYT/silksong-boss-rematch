@@ -49,6 +49,10 @@ namespace PikselytMod
         /// <summary>Wpis w dzienniku łowcy: ikona, portret, imię i opis w języku gry.</summary>
         public EnemyJournalRecord Entry => EnemyJournalManager.GetRecord(Journal);
 
+        /// <summary>Pod tą nazwą leżą rekordy. Własna tylko tam, gdzie dwie walki mają ten sam wpis w dzienniku.</summary>
+        public string Id;
+        public string Key => Id ?? Journal;
+
         public string Name => Entry ? Entry.DisplayName.ToString() : Journal;
 
         public bool IsDefeated

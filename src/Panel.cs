@@ -162,7 +162,7 @@ namespace PikselytMod
 
         // ---------- podsumowanie ----------
 
-        private void ShowSummary(Boss boss, Outcome outcome, float seconds, int hits, bool record)
+        private void ShowSummary(Boss boss, Outcome outcome, float seconds, int hits, Beaten record)
         {
             Art.Load();
             last = boss;

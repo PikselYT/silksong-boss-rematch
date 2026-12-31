@@ -35,7 +35,7 @@ namespace PikselytMod
         /// <summary>Bossowie pokonani przed tą walką.</summary>
         public static Boss[] Choices { get; private set; } = new Boss[0];
         /// <summary>Walka rozstrzygnięta: boss, wynik, czas, trafienia, nowy rekord. Hornet jest wtedy jeszcze na arenie.</summary>
-        public static event Action<Boss, Outcome, float, int, bool> Finished;
+        public static event Action<Boss, Outcome, float, int, Beaten> Finished;
 
         private const float PlaceLimit = 10f, BenchLimit = 15f;
         private static bool chained; // po powrocie od razu rusza następna walka, ławki nie widać
@@ -192,7 +192,7 @@ namespace PikselytMod
         {
             Boss boss = Current;
             Log.Info("koniec walki: " + boss.Journal + ", " + outcome + ", czas " + Seconds.ToString("0.00") + ", trafienia " + Hits);
-            bool record = Seconds > 0 && Records.Add(boss, health, damage, outcome, Seconds, Hits);
+            Beaten record = Seconds > 0 ? Records.Add(boss, health, damage, outcome, Seconds, Hits) : Beaten.None;
             dead = outcome == Outcome.Lost;
             stage = Stage.Concluded;
             if (outcome == Outcome.Left || Finished == null) { Leave(null); return; }

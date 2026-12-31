@@ -14,9 +14,13 @@ namespace PikselytMod
         public float Best, BestClean;
     }
 
+    /// <summary>Który z dwóch rekordów padł w tej walce. Przy pierwszej wygranej bez trafienia padają oba.</summary>
+    [Flags]
+    internal enum Beaten { None = 0, Time = 1, Clean = 2 }
+
     /// <summary>
     /// Rekordy leżą w osobnym pliku obok ustawień modów, nigdy w zapisie gry. Osobne dla każdego miejsca zapisu.
-    /// Wiersz: miejsce zapisu, wpis w dzienniku łowcy, zdrowie, obrażenia, próby, wygrane, czas, czas bez trafienia.
+    /// Wiersz: miejsce zapisu, walka (Boss.Key), zdrowie, obrażenia, próby, wygrane, czas, czas bez trafienia.
     /// </summary>
     internal static class Records
     {
@@ -27,26 +31,26 @@ namespace PikselytMod
         public static Record[] Of(Boss boss)
         {
             Load();
-            string start = Slot + "\t" + boss.Journal + "\t";
+            string start = Slot + "\t" + boss.Key + "\t";
             return all.Where(p => p.Key.StartsWith(start, StringComparison.Ordinal)).Select(p => p.Value).OrderBy(r => r.Health * r.Damage).ThenBy(r => r.Health).ToArray();
         }
 
-        /// <summary>Dopisuje walkę. Prawda, gdy to nowy najlepszy czas albo pierwszy lub szybszy czas bez trafienia.</summary>
-        public static bool Add(Boss boss, int health, int damage, Outcome outcome, float seconds, int hits)
+        /// <summary>Dopisuje walkę. Zwraca, które rekordy tego ustawienia padły.</summary>
+        public static Beaten Add(Boss boss, int health, int damage, Outcome outcome, float seconds, int hits)
         {
             Load();
-            string key = string.Join("\t", new[] { Slot, boss.Journal, health.ToString(), damage.ToString() });
+            string key = string.Join("\t", new[] { Slot, boss.Key, health.ToString(), damage.ToString() });
             if (!all.TryGetValue(key, out Record r)) all[key] = r = new Record { Health = health, Damage = damage };
             r.Tries++;
-            bool better = false;
+            Beaten beaten = Beaten.None;
             if (outcome == Outcome.Won)
             {
                 r.Wins++;
-                if (r.Best == 0 || seconds < r.Best) { r.Best = seconds; better = true; }
-                if (hits == 0 && (r.BestClean == 0 || seconds < r.BestClean)) { r.BestClean = seconds; better = true; }
+                if (r.Best == 0 || seconds < r.Best) { r.Best = seconds; beaten |= Beaten.Time; }
+                if (hits == 0 && (r.BestClean == 0 || seconds < r.BestClean)) { r.BestClean = seconds; beaten |= Beaten.Clean; }
             }
             Save();
-            return better;
+            return beaten;
         }
 
         private static string Slot => GameManager.instance.profileID.ToString();
