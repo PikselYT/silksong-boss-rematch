@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pikselyt.github.io/silksong-boss-rematch/">
 <meta property="og:title" content="Boss Rematch, a Silksong mod">
-<meta property="og:description" content="Sit on a bench, pick a boss you have beaten and fight it again. With a timer, no-hit tracking and records.">
+<meta property="og:description" content="Sit on a bench, pick a boss you have beaten and fight it again. With a timer, no-hit fights and records.">
 <meta property="og:image" content="https://pikselyt.github.io/silksong-boss-rematch/img/og-en.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -33,14 +33,14 @@
 </head>
 <body>
 <header class="gora">
-  <img class="tlo" src="img/walka-en.jpg" alt="Sister Splinter hangs above Hornet. In the top right corner: the fight time and the words no hit" width="1600" height="900" fetchpriority="high">
+  <img class="tlo" src="img/walka-en.jpg" alt="Sister Splinter hangs above Hornet. In the top right corner: the fight time and the number of hits taken" width="1600" height="900" fetchpriority="high">
   <div class="pasek">
     <a href="https://pikselyt.github.io/silksong-mody/">All Silksong mods</a>
     <nav class="jezyki" aria-label="Language"><a href="./" data-jezyk="en" lang="en" aria-current="page">English</a><a href="pl/" data-jezyk="pl" lang="pl">Polski</a></nav>
   </div>
   <div class="tytul">
     <h1>Boss Rematch</h1>
-    <p class="lead">A mod for Hollow Knight: Silksong. Fight a boss you have already beaten, as many times as you like. The mod times the fight and shows whether you took a hit.</p>
+    <p class="lead">A mod for Hollow Knight: Silksong. Fight a boss you have already beaten, as many times as you like. The mod times the fight and keeps your records, and in a no-hit fight the first hit ends the attempt.</p>
     <p class="akcja"><a class="btn" href="https://github.com/PikselYT/silksong-mody/releases/latest/download/SilksongMody.exe">Download installer</a><a href="https://github.com/PikselYT/silksong-boss-rematch/releases">Only this mod</a></p>
     <p class="drobne">For Windows, with the GOG or Steam version of the game. In the installer, tick Boss Rematch.</p>
   </div>
@@ -50,7 +50,7 @@
 <section class="wybor">
   <h2>Pick a boss at any bench</h2>
   <!-- Na telefonie: sam portret z opisem i wynikami, bo w całym ekranie napisy byłyby nieczytelne. -->
-  <picture><source media="(max-width:600px)" srcset="img/lista-en-tel.jpg" width="980" height="900"><img src="img/lista-en.jpg" alt="The boss list: round icons on the left, on the right the portrait of Sister Splinter, her description, the chosen health and damage, and the results" width="1600" height="900"></picture>
+  <picture><source media="(max-width:600px)" srcset="img/lista-en-tel.jpg" width="970" height="870"><img src="img/lista-en.jpg" alt="The boss list: round icons on the left, on the right the portrait of Sister Splinter, her description, the chosen health and damage, and the results" width="1600" height="900"></picture>
   <div>
     <p>While Hornet sits on a bench, the pause menu has a new item: Boss Rematch. The <kbd>F7</kbd> key opens the same list.</p>
     <p>Every boss you have beaten has its icon from the Hunter's Journal. Next to the icons you see the portrait, the description and your results. Choose with a controller, keyboard or mouse.</p>
@@ -59,16 +59,17 @@
 </section>
 
 <section class="para odwrotnie">
-  <img src="img/opcje-en.jpg" alt="Boss Rematch settings in the game menu: Boss Health 100% and Boss Damage x1" width="1400" height="700" loading="lazy">
+  <img src="img/opcje-en.jpg" alt="Boss Rematch settings in the game menu: fight type, Boss Health and Boss Damage" width="1400" height="700" loading="lazy">
   <div>
     <h2>Make it harder</h2>
-    <p>Two settings, in the main menu under Mods, then Boss Rematch:</p>
+    <p>In a no-hit fight, the first hit ends the attempt at once. Switch the type right on the list.</p>
+    <p>A normal fight has two more settings, in the main menu under Mods, then Boss Rematch:</p>
     <dl class="wartosci">
       <div><dt>Boss Health</dt><dd><b>100%</b> <span>150%</span> <span>200%</span> <span>300%</span></dd></div>
-      <div><dt>Boss Damage</dt><dd><b>x1</b> <span>x2</span> <span>x3</span></dd></div>
+      <div><dt>Boss Damage</dt><dd><b>+0</b> <span>+1</span> <span>+2</span> <span>+3</span></dd></div>
     </dl>
     <p>Fight phases scale with the health, so a boss with 300% changes its behaviour at the same point of the fight as usual.</p>
-    <p>Every boss has two records at each of the 12 combinations: the fastest win and the fastest win without a hit.</p>
+    <p>Boss Damage is the number of extra masks a hit takes. Health also works in no-hit fights. Your fastest win is kept separately for each fight type and setting.</p>
   </div>
 </section>
 
@@ -118,7 +119,7 @@
   <h2>Other mods</h2>
   <p class="linki"><a href="https://pikselyt.github.io/silksong-stats/">Stats</a><a href="https://pikselyt.github.io/silksong-qol/">Quality of Life</a><a href="https://pikselyt.github.io/silksong-po-polsku/">Polish Translation</a><a href="https://pikselyt.github.io/silksong-mody/">All in one installer</a></p>
   <p class="linki"><a href="https://github.com/PikselYT/silksong-boss-rematch">Source code</a><a href="https://github.com/PikselYT/silksong-boss-rematch/issues">Report a bug</a></p>
-  <p>A fan project by PikselYT, not affiliated with Team Cherry. Hollow Knight: Silksong is the property of Team Cherry.</p>
+  <p>A fan project by PikselYT, not affiliated with Team Cherry. Hollow Knight: Silksong is the property of Team Cherry. The code, texts and website were made with Claude, an AI by Anthropic.</p>
 </footer>
 <script src="bossowie.js"></script>
 <script src="script.js"></script>

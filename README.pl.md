@@ -2,9 +2,9 @@
 
 [English](README.md) | [Strona moda](https://pikselyt.github.io/silksong-boss-rematch/pl/)
 
-Mod do gry Hollow Knight: Silksong. Pozwala jeszcze raz stanąć do walki z bossem, którego już masz pokonanego. Mierzy czas i pokazuje, czy obyło się bez trafienia. Potem wracasz na swoją ławkę z postępem sprzed walki.
+Mod do gry Hollow Knight: Silksong. Pozwala jeszcze raz stanąć do walki z bossem, którego już masz pokonanego. Mierzy czas i zapisuje rekordy, a w walce bez trafienia pierwszy cios od razu kończy próbę. Potem wracasz na swoją ławkę z postępem sprzed walki.
 
-![Hornet walczy z Siostrą Drzazgą, w prawym górnym rogu czas walki i napis bez trafienia](strona/img/walka-pl.jpg)
+![Hornet walczy z Siostrą Drzazgą, w prawym górnym rogu czas walki i liczba trafień](strona/img/walka-pl.jpg)
 
 | Lista bossów (przykładowe wyniki) | Po walce |
 |---|---|
@@ -12,11 +12,59 @@ Mod do gry Hollow Knight: Silksong. Pozwala jeszcze raz stanąć do walki z boss
 
 ## Bossowie
 
-- Siostra Drzazga
-- Matka Lęgu
-- Zębaci Tancerze
+43 walki ze wszystkich trzech aktów. Lista w grze pokazuje tylko bossów, których masz już pokonanych.
 
-Mod jest prototypem. Plan dla pozostałych bossów jest w [docs/projekt.md](docs/projekt.md).
+- Mszysta Matka
+- Dzwonna Bestia
+- Czaszkowy Tyran
+- Lace
+- Bracia Brygadziści Signis i Gron
+- Gurr Wyrzutek
+
+<details>
+<summary>Pozostałe 37 walk (spoilery)</summary>
+
+- Dzika Bestiomucha
+- Siostra Drzazga
+- Skrzydło Moczarów
+- Wdowa
+- Zhańbiony Kucharz Lugoli
+- Widmo
+- Ostatni Sędzia
+- Drugi Wartownik
+- Rozpleciony
+- Zębaci Tancerze
+- Trobbio
+- Matka Lęgu
+- Groal Wielki
+- Ojciec Wrońców
+- Wielka Konchomucha
+- Wielka Konchomucha x2
+- Woltożmij
+- Strażnik na Krawędzi
+- Blady Jeleń
+- Strażnik Kapliczki Seth
+- Szpon Grozy
+- Plasmidia
+- Abersham Nienasycony
+- Mszysta Matka x2
+- Dzika Bestiomucha II
+- Czwarty Chór
+- Lace II
+- Pierwsza Grzesznica
+- Koniczynowi Tancerze
+- Utracony Garmond
+- Szpilmistrzyni
+- Udręczony Trobbio
+- Pieśniarka Skarrów Karmelita
+- Nyleth
+- Król Skorupy Khann
+- Wielka Matka Jedwab
+- Utracona Lace
+
+</details>
+
+Na niektórych arenach przed bossem idą fale przeciwników. Są częścią walki.
 
 ## Jak walczyć
 
@@ -33,10 +81,11 @@ W menu głównym gry: **Mody > Walki z bossami**. Pierwsza opcja, **Cały mod**,
 
 | Ustawienie | Wartości | Co robi |
 |---|---|---|
+| **Rodzaj walki** | Zwykła walka, Bez trafienia | W walce bez trafienia pierwszy cios od razu kończy próbę. Rodzaj zmienisz też na liście: `Tab`, LB albo L1, albo kliknięcie. |
 | **Zdrowie bossa** | 100%, 150%, 200%, 300% | Ile zdrowia ma boss w powtórce. Fazy walki przesuwają się razem z nim. |
-| **Obrażenia bossa** | x1, x2, x3 | Ile razy więcej masek zabiera cios bossa. |
+| **Obrażenia bossa** | +0, +1, +2, +3 | O ile masek więcej zabiera cios bossa w zwykłej walce. |
 
-Każdy boss ma dwa rekordy przy każdym z 12 połączeń ustawień: najszybszą wygraną i najszybszą wygraną bez trafienia. Lista pokazuje wszystkie naraz. Rekordy są osobne dla każdego miejsca zapisu. Leżą w pliku `BepInEx\config\pikselyt.silksong.bosses.rekordy.txt`, a nie w zapisie gry.
+Mod zapamiętuje najszybszą wygraną z każdym bossem: w zwykłej walce osobno dla każdego połączenia zdrowia i obrażeń, w walce bez trafienia osobno dla każdego zdrowia. Lista pokazuje naraz wszystkie rekordy wybranego rodzaju walki. Rekordy są osobne dla każdego miejsca zapisu. Leżą w pliku `BepInEx\config\pikselyt.silksong.bosses.rekordy.txt`, a nie w zapisie gry.
 
 Klawisz listy zmienisz w `BepInEx\config\pikselyt.silksong.bosses.cfg` (`KlawiszListy` w sekcji `Walki`), potem uruchom grę od nowa.
 
@@ -68,13 +117,18 @@ W czasie powtórki mod zastępuje obsługę śmierci (`GameManager.PlayerDead`),
 
 ## Sprawdzone
 
-GOG 1.1.33502, na jednym zapisie 107% w akcie 3. Wygrana, śmierć i wyjście z areny wracają na ławkę. Stan zapisu w pamięci porównano pole po polu: różni się tylko zegar gry, który tyka także bez walki.
+Wszystkie 43 walki zostały wygrane w grze przez automatyczną próbę, która sprawdza też, że walka się zaczyna, boss się pojawia, a zapis zostaje bez zmian. GOG 1.1.33502, na jednym zapisie 107% w akcie 3. Wygrana, śmierć i wyjście z areny wracają na ławkę. Stan zapisu w pamięci porównano pole po polu: różni się tylko zegar gry, który tyka także bez walki.
 
 Niesprawdzone: prawdziwy pad, Steam, Linux, tryb Stalowej Duszy i zapisy z wcześniejszych aktów. Pełna lista jest w [docs/projekt.md](docs/projekt.md).
 
 ## Budowanie
 
 Potrzebne są .NET SDK i gra z BepInEx 5: `powershell -ExecutionPolicy Bypass -File build.ps1 -GameDir "folder gry"`. Strona moda jest w `strona/`, a jej lista bossów w `strona/bossowie.js`.
+
+## Autorzy
+
+* **PikselYT:** pomysł, decyzje o wyglądzie i działaniu, sprawdzanie w grze.
+* **Claude (AI firmy Anthropic):** kod, napisy w grze i ich tłumaczenia, instalator, strona i automatyczne próby w grze.
 
 ## Licencja
 

@@ -92,7 +92,7 @@ namespace PikselytMod
 
         public static string Time_(float s) => string.Format("{0}:{1:00}.{2:00}", (int)s / 60, (int)s % 60, (int)(s * 100) % 100);
         public static string OrDash(float s) => s > 0 ? Time_(s) : "-";
-        public static string HitText(int hits) => hits == 0 ? Texts.Of(Texts.T.NoHit) : string.Format(Texts.Of(Texts.T.Hits), hits);
+        public static string HitText(int hits) => string.Format(Texts.Of(Texts.T.Hits), hits);
 
         /// <summary>Koło o promieniu radius i połowie grubości half. Promień zero daje pełne koło.</summary>
         public static Sprite Circle(float radius, float half) => Paint(256, r => Mathf.Clamp01(half - Mathf.Abs(r - radius)));

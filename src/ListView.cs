@@ -8,7 +8,8 @@ namespace PikselytMod
     /// <summary>Wybór walki: po lewej ikony z dziennika łowcy, po prawej boss, jego opis i wyniki.</summary>
     internal class ListView
     {
-        private static readonly int[] Healths = System.Enum.GetValues(typeof(BossHealth)).Cast<int>().ToArray(), Damages = System.Enum.GetValues(typeof(BossDamage)).Cast<int>().ToArray();
+        private static readonly int[] Healths = System.Enum.GetValues(typeof(BossHealth)).Cast<int>().ToArray(),
+            Damages = System.Enum.GetValues(typeof(BossDamage)).Cast<int>().ToArray();
         private const float Left = -500, Right = 430;
         /// <summary>Okno siatki, miejsce na narożniki zaznaczenia przy jego brzegach i pas, w którym ikony gasną.</summary>
         private const float ViewWidth = 864, ViewHeight = 770, ViewY = -12, Edge = 48, BarX = -58;
@@ -22,7 +23,8 @@ namespace PikselytMod
         private readonly RectMask2D mask;
         private readonly Image track, thumb;
         private readonly Text title, none, keys, name, about, scale, legend, noRecords;
-        private readonly Text[] columns;
+        private readonly Text[] columns, kinds;
+        private readonly Image underline;
         private readonly Image portrait;
         private readonly Sprite ring = Ui.Circle(121, 3.5f), disc = Ui.Circle(0, 124);
         private readonly List<Avatar> avatars = new List<Avatar>();
@@ -62,7 +64,9 @@ namespace PikselytMod
             }
             none = Ui.Label(t, 32, Ui.Dim, new Vector2(Left, -30), new Vector2(720, 120));
 
-            portrait = Ui.Portrait(t, new Vector2(Right, 190), new Vector2(700, 350));
+            portrait = Ui.Portrait(t, new Vector2(Right, 162), new Vector2(700, 300));
+            kinds = new[] { -180f, 180f }.Select(x => Ui.Label(t, 30, Ui.Silk, new Vector2(Right + x, 352), new Vector2(340, 50))).ToArray();
+            underline = Ui.Picture(t, Ui.Gold);
             name = Ui.Label(t, 46, Ui.Silk, new Vector2(Right, -28), new Vector2(860, 60));
             Ui.Art_(t, Art.Spacer, new Vector2(Right, -68), 0.8f);
             about = Ui.Label(t, 23, Ui.Dim, new Vector2(Right, -134), new Vector2(860, 96), TextAnchor.UpperCenter);
@@ -70,7 +74,7 @@ namespace PikselytMod
             scale = Ui.Label(t, 26, Ui.Silk, new Vector2(Right, -210), new Vector2(860, 40));
             noRecords = Ui.Label(t, 26, Ui.Dim, new Vector2(Right, -290), new Vector2(860, 40));
             legend = Ui.Label(t, 22, Ui.Dim, new Vector2(Right, -250), new Vector2(860, 34));
-            columns = new[] { 60f, 250f, 490f, 730f }.Select(x => Ui.Label(t, 24, Ui.Silk, new Vector2(x, -358), new Vector2(236, 176), TextAnchor.UpperCenter)).ToArray();
+            columns = new[] { 90f, 270f, 440f, 610f, 780f }.Select(x => Ui.Label(t, 24, Ui.Silk, new Vector2(x, -358), new Vector2(166, 176), TextAnchor.UpperCenter)).ToArray();
             Ui.Art_(t, Art.Bottom, new Vector2(0, -452), 0.8f, 16);
             keys = Ui.Label(t, 22, Ui.Dim, new Vector2(0, -508), new Vector2(1500, 40));
             Group.gameObject.SetActive(false);
@@ -138,8 +142,10 @@ namespace PikselytMod
             portrait.enabled = portrait.sprite;
             name.text = boss != null ? boss.Name : "";
             about.text = boss != null && boss.Entry ? boss.Entry.Description.ToString() : "";
-            Record now = boss == null ? null : Records.Of(boss).FirstOrDefault(r => r.Health == HealthOf(boss) && r.Damage == DamageOf(boss));
-            scale.text = boss == null ? "" : Texts.Of(Texts.T.Health) + " " + HealthOf(boss) + "%     " + Texts.Of(Texts.T.Damage) + " x" + DamageOf(boss)
+            DrawKinds(boss != null);
+            Record now = boss == null ? null : Records.Of(boss, Panel.NoHit, HealthOf(boss), DamageOf(boss));
+            scale.text = boss == null ? "" : Texts.Of(Texts.T.Health) + " " + HealthOf(boss) + "%"
+                + (Panel.NoHit ? "" : "     " + Texts.Of(Texts.T.Damage) + " +" + DamageOf(boss))
                 + (now == null ? "" : "     " + Texts.Of(Texts.T.Wins) + " " + now.Wins + "/" + now.Tries);
             DrawRecords(boss);
         }
@@ -178,36 +184,50 @@ namespace PikselytMod
             cursor.sizeDelta = Vector2.one * (cell - 26 + 5 * Mathf.Sin(Time.unscaledTime * 4));
         }
 
+        /// <summary>Wybrany rodzaj walki świeci i ma podkreślenie.</summary>
+        private void DrawKinds(bool on)
+        {
+            kinds[0].text = on ? Texts.Of(Texts.T.Normal) : "";
+            kinds[1].text = on ? Texts.Of(Texts.T.Clean) : "";
+            Text chosen = kinds[Panel.NoHit ? 1 : 0];
+            foreach (Text k in kinds) k.color = k == chosen ? Ui.Gold : Ui.Dim;
+            underline.enabled = on;
+            underline.rectTransform.anchoredPosition = chosen.rectTransform.anchoredPosition + new Vector2(0, -25);
+            underline.rectTransform.sizeDelta = new Vector2(chosen.preferredWidth, 2);
+        }
+
+        /// <summary>0: zwykła walka, 1: bez trafienia, -1: kursor jest gdzie indziej.</summary>
+        public int KindUnder(Vector2 mouse) => System.Array.FindIndex(kinds, k => k.text != "" && RectTransformUtility.RectangleContainsScreenPoint(k.rectTransform, mouse, null));
+
         public int IconUnder(Vector2 mouse) => !RectTransformUtility.RectangleContainsScreenPoint(view, mouse, null) ? -1 : avatars.FindIndex(a => a.Box.gameObject.activeSelf && RectTransformUtility.RectangleContainsScreenPoint(a.Box, mouse, null));
 
         /// <summary>
-        /// Wszystkie ustawienia naraz: w dół zdrowie, w prawo obrażenia, w każdym polu najszybsza wygrana i najszybsza wygrana bez trafienia.
-        /// Obecne ustawienie jest złote.
+        /// Najszybsze wygrane w wybranym rodzaju walki, wszystkie ustawienia naraz: w prawo zdrowie, w dół dodatkowe obrażenia.
+        /// Walka bez trafienia ma tylko zdrowie, bo tam i tak liczy się pierwszy cios. Obecne ustawienie jest złote.
         /// </summary>
         private void DrawRecords(Boss boss)
         {
             foreach (Text c in columns) c.text = "";
             noRecords.text = legend.text = "";
             if (boss == null) return;
-            Record[] all = Records.Of(boss);
-            if (all.Length == 0) { noRecords.text = Texts.Of(Texts.T.NoRecords); return; }
-            int[] healths = boss.Final ? new[] { 100 } : Healths, damages = boss.Final ? new[] { 1 } : Damages;
-            legend.text = Texts.Of(Texts.T.Best) + "  /  " + Texts.Of(Texts.T.Clean);
-            columns[0].text = "\n" + string.Join("\n", healths.Select(h => Dim(h + "%")).ToArray());
-            for (int i = 0; i < damages.Length; i++)
-                columns[i + 1].text = Dim("x" + damages[i]) + "\n" + string.Join("\n", healths.Select(h => Times(boss, all, h, damages[i])).ToArray());
+            int[] healths = boss.Final ? new[] { 100 } : Healths, damages = boss.Final || Panel.NoHit ? new[] { 0 } : Damages;
+            if (!healths.Any(h => damages.Any(d => Records.Of(boss, Panel.NoHit, h, d) != null))) { noRecords.text = Texts.Of(Texts.T.NoRecords); return; }
+            legend.text = Texts.Of(Texts.T.Best);
+            if (damages.Length > 1) columns[0].text = "\n" + string.Join("\n", damages.Select(d => Dim("+" + d)).ToArray());
+            for (int i = 0; i < healths.Length; i++)
+                columns[i + 1].text = Dim(healths[i] + "%") + "\n" + string.Join("\n", damages.Select(d => BestTime(boss, healths[i], d)).ToArray());
         }
 
-        private static string Times(Boss boss, Record[] all, int health, int damage)
+        private static string BestTime(Boss boss, int health, int damage)
         {
-            Record r = all.FirstOrDefault(x => x.Health == health && x.Damage == damage);
-            string text = Ui.OrDash(r?.Best ?? 0) + "  /  " + Ui.OrDash(r?.BestClean ?? 0);
+            Record r = Records.Of(boss, Panel.NoHit, health, damage);
+            string text = Ui.OrDash(r?.Best ?? 0);
             if (health == HealthOf(boss) && damage == DamageOf(boss)) return "<color=#FFCC59>" + text + "</color>";
             return r == null || r.Wins == 0 ? Dim(text) : text;
         }
 
         private static string Dim(string text) => "<color=#9E9992>" + text + "</color>";
         private static int HealthOf(Boss boss) => boss.Final ? 100 : Rematch.HealthPercent;
-        private static int DamageOf(Boss boss) => boss.Final ? 1 : Rematch.DamageMultiplier;
+        private static int DamageOf(Boss boss) => boss.Final || Panel.NoHit ? 0 : Rematch.ExtraDamage;
     }
 }

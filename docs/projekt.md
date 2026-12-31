@@ -16,7 +16,8 @@ Stan na 31.12.2026, wersja 0.1.0, 43 walki.
 
 - **Początek i koniec walki** pochodzą z areny (`BattleScene` albo automat PlayMaker), nie ze zdrowia bossa. Część bossów ma fazy, między którymi zdrowie spada do zera.
 - **Większe zdrowie to mniejsze ciosy.** Progi faz są w grze zapisane w punktach zdrowia. Przy zmniejszonych ciosach proporcje zostają.
-- **Bez trafienia** znaczy: w czasie walki ani razu nie ubyło zdrowia.
+- **Walka bez trafienia** to osobny rodzaj walki. Pierwsza utrata zdrowia, także od lawy i kolców, zeruje życie, więc gra sama kończy walkę śmiercią. Niebieskie maski i Pęknięta Maska nie ratują.
+- **Obrażenia bossa** to dodatek do ciosu (+1, +2, +3), nie mnożnik. Nie dotyczy lawy i kolców.
 - **Końcowi bossowie** (`Final`) nie są skalowani.
 - **Fale przed bossem** są częścią walki, jeśli idą na tej samej arenie (`AllWaves`): Crawfather, Lugoli, Broodmother, Swamp Shaman, Pirate Boss Kelp. Walk z samymi falami, bez bossa, na liście nie ma.
 - **Dyrygent** ma pomocników wpisanych w przebieg walki, więc nic nie jest tam pomijane.
@@ -39,7 +40,7 @@ Nowy boss: wpis w tabeli, próba w grze od wejścia do podsumowania, portret w `
 ## Ustalone z właścicielem
 
 - Lista jest w menu pauzy na ławce, wybór po ikonach, obok portret i wyniki. Dłuższa lista się przewija. Skrót F7 zostaje.
-- Dwa rekordy na każde ustawienie: najszybsza wygrana i najszybsza bez trafienia.
+- Dwa rodzaje walki, zwykła i bez trafienia, przełączane na liście. Rekord to najszybsza wygrana, osobno dla rodzaju i ustawień.
 - Licznik jest mały, w prawym górnym rogu. Podsumowanie jest tylko na arenie.
 - Start od razu na arenie, w jej zwykłym stanie, od wejścia bossa.
 - Zwykły przeciwnik wymieniony przez grę w dzienniku nie jest bossem, jeśli nie ma własnej walki.

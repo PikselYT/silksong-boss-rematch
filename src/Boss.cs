@@ -34,34 +34,34 @@ namespace PikselytMod
         /// <summary>Mniej więcej w kolejności, w jakiej spotyka się ich w grze.</summary>
         public static readonly Boss[] All =
         {
-            new Boss { Checked = true, Journal = "Mossbone Mother", Scene = "Tut_03", Gate = "top1", Start = new Vector2(51, 17), Defeated = "defeatedMossMother",
+            new Boss { Journal = "Mossbone Mother", Scene = "Tut_03", Gate = "top1", Start = new Vector2(51, 17), Defeated = "defeatedMossMother",
                 Encountered = new[] { "encounteredMossMother" }, Hiding = new[] { "blackThreadWorld" }, Enemies = new[] { "Mossbone Mother" },
                 Control = "Mossbone Mother/Control", Idle = new[] { "Init", "Dormant", "Check Hero in Room", "Return Ready" }, Over = new[] { "End" }, Rooms = new[] { "Tut_03" } },
-            new Boss { Checked = true, Journal = "Bone Beast", Scene = "Bone_05", Gate = "left1", Start = new Vector2(86.5f, 3.5f), Defeated = "defeatedBellBeast",
+            new Boss { Journal = "Bone Beast", Scene = "Bone_05", Gate = "left1", Start = new Vector2(86.5f, 3.5f), Defeated = "defeatedBellBeast",
                 Encountered = new[] { "encounteredBellBeast" }, Hiding = new[] { "blackThreadWorld", "bellCentipedeAppeared" }, Enemies = new[] { "Bone Beast" },
                 Control = "Bone Beast/Control", Idle = new[] { "Init", "Dormant" }, Over = new[] { "Death Broadcast" }, Rooms = new[] { "Bone_05", "Bone_05_boss" } },
-            new Boss { Checked = true, Journal = "Skull King", Scene = "Bone_15", Gate = "left1", Start = new Vector2(83, 14.5f), Defeated = "skullKingDefeated",
+            new Boss { Journal = "Skull King", Scene = "Bone_15", Gate = "left1", Start = new Vector2(83, 14.5f), Defeated = "skullKingDefeated",
                 Encountered = new[] { "skullKingAwake" }, Hiding = new[] { "skullKingInvaded", "skullKingWillInvade", "blackThreadWorld" }, Enemies = new[] { "Skull King" },
                 Control = "Skull King/Behaviour", Idle = new[] { "Init", "State Check", "In Roof" }, Over = new[] { "Die" }, Rooms = new[] { "Bone_15" } },
-            new Boss { Checked = true, Journal = "Lace", Scene = "Bone_East_12", Gate = "left1", Start = new Vector2(89.5f, 7.5f), Defeated = "defeatedLace1",
+            new Boss { Journal = "Lace", Scene = "Bone_East_12", Gate = "left1", Start = new Vector2(89.5f, 7.5f), Defeated = "defeatedLace1",
                 Encountered = new[] { "encounteredLace1" }, Hiding = new[] { "blackThreadWorld", "laceLeftDocks", "visitedCitadel", "encounteredLace1Grotto" }, Enemies = new[] { "Lace Boss1" },
                 Control = "Lace Boss1/Control", Idle = new[] { "Pause", "Init", "Use Wall Range?", "Grotto Refight Setup", "Dormant", "Block Voice", "Dormant Block", "Dormant Blocked Idle" }, Over = new string[0], Rooms = new[] { "Bone_East_12" } },
             new Boss { Journal = "Dock Guard Thrower", Scene = "Dock_09", Gate = "left1", Start = new Vector2(28, 8.5f), Defeated = "defeatedDockForemen", Kick = "Boss Scene/Control/Arena Start",
                 Encountered = new[] { "encounteredDockForemen" }, Hiding = new[] { "blackThreadWorld" }, Enemies = new[] { "Dock Guard Slasher", "Dock Guard Thrower" },
                 Control = "Boss Scene/Control", Idle = new[] { "Pause", "Init", "Battle Ready", "Wait until Hero In Arena" }, Over = new[] { "End Pause", "Lava End", "Finish" }, Rooms = new[] { "Dock_09" } },
-            new Boss { Checked = true, Journal = "Bone Hunter Trapper", Scene = "Bone_East_18b", Gate = "left1", Start = new Vector2(160, 5.5f), Defeated = "defeatedAntTrapper",
+            new Boss { Journal = "Bone Hunter Trapper", Scene = "Bone_East_18b", Gate = "left1", Start = new Vector2(160, 5.5f), Defeated = "defeatedAntTrapper",
                 Encountered = new[] { "encounteredAntTrapper" }, Enemies = new[] { "Bone Hunter Trapper" },
                 Control = "Boss Scene/Control", Idle = new[] { "Pause", "Init", "Encountered", "Unencountered", "Idle 2", "Idle", "Wait For Bench Break" }, Over = new[] { "End Pause", "End Battle" }, Rooms = new[] { "Bone_East_18b" } },
-            new Boss { Checked = true, Journal = "Bone Flyer Giant", Scene = "Ant_19", Gate = "left1", Start = new Vector2(56, 34.5f), Defeated = "defeatedBoneFlyerGiant",
+            new Boss { Journal = "Bone Flyer Giant", Scene = "Ant_19", Gate = "left1", Start = new Vector2(56, 34.5f), Defeated = "defeatedBoneFlyerGiant",
                 Hiding = new[] { "blackThreadWorld" }, Enemies = new[] { "Bone Flyer Giant" },
                 Control = "Boss Scene/Control", Idle = new[] { "Init", "Idle", "Early Start Range" }, Over = new[] { "Defeated Pause", "End" }, Rooms = new[] { "Ant_19" } },
-            new Boss { Checked = true, Journal = "Splinter Queen", Scene = "Shellwood_18", Gate = "left1", Start = new Vector2(45.9f, 9), Defeated = "defeatedSplinterQueen",
+            new Boss { Journal = "Splinter Queen", Scene = "Shellwood_18", Gate = "left1", Start = new Vector2(45.9f, 9), Defeated = "defeatedSplinterQueen",
                 Encountered = new[] { "encounteredSplinterQueen" }, Hiding = new[] { "blackThreadWorld" }, Enemies = new[] { "Splinter Queen" }, Kick = "Boss Scene/Battle Control/Battle Start",
                 Control = "Boss Scene/Battle Control", Idle = new[] { "Pause", "Init", "Idle", "Start Tension" }, Over = new[] { "Defeat Pause", "End" }, Rooms = new[] { "Shellwood_18" } },
             new Boss { Journal = "Vampire Gnat", Scene = "Greymoor_08", Gate = "right1", Start = new Vector2(26, 4.5f), Defeated = "defeatedVampireGnatBoss",
                 Encountered = new[] { "encounteredVampireGnatBoss" }, Hiding = new[] { "blackThreadWorld", "visitedBellhart", "visitedCitadel", "vampireGnatRequestedAid", "allowVampireGnatInAltLoc" }, Enemies = new[] { "Vampire Gnat" },
                 Control = "Vampire Gnat Scene/Control", Idle = new[] { "Init", "Garmond Aid?", "Idle" }, Over = new[] { "Killed Gnat" }, Rooms = new[] { "Greymoor_08", "Greymoor_08_boss" } },
-            new Boss { Checked = true, Journal = "Spinner Boss", Scene = "Belltown_Shrine", Gate = "top1", Start = new Vector2(46.5f, 8), Defeated = "spinnerDefeated",
+            new Boss { Journal = "Spinner Boss", Scene = "Belltown_Shrine", Gate = "top1", Start = new Vector2(46.5f, 8), Defeated = "spinnerDefeated",
                 Encountered = new[] { "encounteredSpinner" }, Hiding = new[] { "bellShrineBellhart", "blackThreadWorld" }, Enemies = new[] { "Spinner Boss" },
                 Control = "Boss Scene/Control", Idle = new[] { "Init", "Pause", "Check State", "State 1", "State 2", "Encountered", "Unencountered", "Speak Pause", "Speak Ready" }, Over = new[] { "Defeat", "Sequence End", "Set Sequence Completed" }, LastBlow = "Spinner Boss/Control/Death Stagger", Items = new[] { "Bellshrine Sequence Bellhart" }, Rooms = new[] { "Belltown_Shrine" } },
             new Boss { Journal = "Roachkeeper Chef", Scene = "Dust_Chef", Gate = "left1", Start = new Vector2(39, 35.5f), Defeated = "defeatedRoachkeeperChef",
@@ -70,7 +70,7 @@ namespace PikselytMod
             new Boss { Journal = "Phantom", Scene = "Organ_01", Gate = "left1", Start = new Vector2(82, 104.5f), Defeated = "defeatedPhantom",
                 Hiding = new[] { "blackThreadWorld" }, Enemies = new[] { "Phantom" },
                 Control = "Phantom/Control", Idle = new[] { "Pause", "Init", "Dormant" }, Over = new[] { "Clash Cutscene", "Blood Stream", "Death Steam", "Death Explode", "Fade To Black", "UI Msg", "Set Data" }, LastBlow = "Phantom/Control/Final Parry", Rooms = new[] { "Organ_01" } },
-            new Boss { Checked = true, Journal = "Last Judge", Scene = "Coral_Judge_Arena", Gate = "left1", Start = new Vector2(36, 24.5f), Defeated = "defeatedLastJudge",
+            new Boss { Journal = "Last Judge", Scene = "Coral_Judge_Arena", Gate = "left1", Start = new Vector2(36, 24.5f), Defeated = "defeatedLastJudge",
                 Encountered = new[] { "encounteredLastJudge" }, Hiding = new[] { "SeenLastJudgeGateOpen", "visitedCitadel", "citadelWoken", "blackThreadWorld" }, Enemies = new[] { "Last Judge" },
                 Control = "Boss Scene/Control", Idle = new[] { "Pause", "Init", "Encountered", "Music", "Out of Range", "In Range" }, Over = new[] { "Defeated Pause" }, Rooms = new[] { "Coral_Judge_Arena" } },
             new Boss { Journal = "Song Knight", Scene = "Hang_17b", Gate = "left1", Start = new Vector2(36.5f, 4.5f), Defeated = "defeatedSongChevalierBoss",
@@ -79,13 +79,13 @@ namespace PikselytMod
             new Boss { Journal = "Conductor Boss", Scene = "Ward_02", Gate = "bot1", Start = new Vector2(52, 9.5f), Defeated = "wardBossDefeated",
                 Encountered = new[] { "wardBossEncountered", "wardBossHatchOpened" }, Hiding = new[] { "wardWoken" }, Enemies = new[] { "Conductor Boss" },
                 Control = "Boss Scene/Control", Idle = new[] { "Init", "Idle" }, Over = new[] { "Death Steam", "Death Explode", "Silk Heart", "Battle End", "Open Gate" }, Rooms = new[] { "Ward_02", "Ward_02_boss" } },
-            new Boss { Checked = true, Journal = "Clockwork Dancer", Revives = true, Scene = "Cog_Dancers", Gate = "right1", Start = new Vector2(41.5f, 5), Defeated = "defeatedCogworkDancers",
+            new Boss { Journal = "Clockwork Dancer", Revives = true, Scene = "Cog_Dancers", Gate = "right1", Start = new Vector2(41.5f, 5), Defeated = "defeatedCogworkDancers",
                 Encountered = new[] { "encounteredCogworkDancers" }, Hiding = new[] { "blackThreadWorld" }, Enemies = new[] { "Dancer A", "Dancer B" },
                 Control = "Dancer Control/Control", Idle = new[] { "Init", "Deactivate Positions", "Encountered?", "Dormant" }, Over = new[] { "Final Kill", "End" }, Rooms = new[] { "Cog_Dancers", "Cog_Dancers_boss" } },
             new Boss { Journal = "Trobbio", Scene = "Library_13", Gate = "left1", Start = new Vector2(64, 14.5f), Defeated = "defeatedTrobbio",
                 Encountered = new[] { "encounteredTrobbio" }, Hiding = new[] { "defeatedTormentedTrobbio", "tormentedTrobbioLurking", "trobbioCleanedUp", "blackThreadWorld" }, Enemies = new[] { "Trobbio" },
                 Control = "Trobbio/Control", Idle = new[] { "Init", "State", "Wait", "Wait Refight" }, Over = new[] { "Death Hit", "Death Fling", "Death Air", "Death Land" }, Rooms = new[] { "Library_13" } },
-            new Boss { Checked = true, Journal = "Slab Fly Broodmother", Scene = "Slab_16b", Gate = "left1", Start = new Vector2(65.6f, 10.2f), Defeated = "defeatedBroodMother",
+            new Boss { Journal = "Slab Fly Broodmother", Scene = "Slab_16b", Gate = "left1", Start = new Vector2(65.6f, 10.2f), Defeated = "defeatedBroodMother",
                 Enemies = new[] { "Slab Fly Broodmother" }, NoRoar = true, AllWaves = true, Rooms = new[] { "Slab_16b" } },
             new Boss { Journal = "Swamp Shaman", Scene = "Shadow_18", Gate = "right1", Start = new Vector2(66, 11), Defeated = "DefeatedSwampShaman",
                 Enemies = new[] { "Swamp Shaman" },
@@ -165,19 +165,13 @@ namespace PikselytMod
                 Control = "Lost Lace Boss/Control", Idle = new[] { "Pause", "Init", "Dormant" }, Over = new string[0], LastBlow = "Superjump Sequence/Control/Start Pause", Rooms = new[] { "Abyss_Cocoon" } }
         };
 
-        /// <summary>Tylko do prób: pokazuje też walki, których jeszcze nikt nie przeszedł w grze.</summary>
-        public static bool ShowAll;
-
-        public static IEnumerable<Boss> Beaten() => All.Where(b => (b.Checked || ShowAll) && b.IsDefeated);
+        public static IEnumerable<Boss> Beaten() => All.Where(b => b.IsDefeated);
 
         /// <summary>Wpis w dzienniku łowcy: ikona, portret, imię i opis w języku gry.</summary>
         public EnemyJournalRecord Entry => EnemyJournalManager.GetRecord(Journal);
 
         /// <summary>Boss między fazami ginie i wstaje, więc śmierć nie znaczy jeszcze wygranej.</summary>
         public bool Revives;
-
-        /// <summary>Walka przeszła próbę w grze. Pozostałych nie ma na liście.</summary>
-        public bool Checked;
 
         /// <summary>Dopisek do imienia, gdy z tym samym bossem jest więcej niż jedna walka: „ x2" przy parze, „ II" przy drugim spotkaniu.</summary>
         public string Mark = "";

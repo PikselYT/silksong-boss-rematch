@@ -6,51 +6,48 @@ using System.Linq;
 
 namespace PikselytMod
 {
-    /// <summary>Wyniki jednej walki przy jednym ustawieniu zdrowia i obrażeń.</summary>
+    /// <summary>Wyniki jednej walki: osobno dla rodzaju walki i dla każdego ustawienia zdrowia i obrażeń.</summary>
     internal class Record
     {
+        public bool NoHit;
         public int Health, Damage, Tries, Wins;
-        /// <summary>Najlepszy czas wygranej i najlepszy czas wygranej bez trafienia. Zero: jeszcze nie ma.</summary>
-        public float Best, BestClean;
+        /// <summary>Najszybsza wygrana. Zero: jeszcze nie ma.</summary>
+        public float Best;
     }
-
-    /// <summary>Który z dwóch rekordów padł w tej walce. Przy pierwszej wygranej bez trafienia padają oba.</summary>
-    [Flags]
-    internal enum Beaten { None = 0, Time = 1, Clean = 2 }
 
     /// <summary>
     /// Rekordy leżą w osobnym pliku obok ustawień modów, nigdy w zapisie gry. Osobne dla każdego miejsca zapisu.
-    /// Wiersz: miejsce zapisu, walka (Boss.Key), zdrowie, obrażenia, próby, wygrane, czas, czas bez trafienia.
+    /// Wiersz: miejsce zapisu, walka (Boss.Key), rodzaj walki, zdrowie, dodatkowe obrażenia, próby, wygrane, czas.
     /// </summary>
     internal static class Records
     {
         private static readonly string file = Path.Combine(BepInEx.Paths.ConfigPath, ModInfo.Id + ".rekordy.txt");
+        private const string Normal = "zwykla", Clean = "bez-trafienia";
         private static Dictionary<string, Record> all;
 
-        /// <summary>Wyniki bossa przy wszystkich ustawieniach, od najłatwiejszego.</summary>
-        public static Record[] Of(Boss boss)
+        /// <summary>Wynik przy tym ustawieniu albo null, gdy nikt jeszcze tak nie walczył.</summary>
+        public static Record Of(Boss boss, bool noHit, int health, int damage)
         {
             Load();
-            string start = Slot + "\t" + boss.Key + "\t";
-            return all.Where(p => p.Key.StartsWith(start, StringComparison.Ordinal)).Select(p => p.Value).OrderBy(r => r.Health * r.Damage).ThenBy(r => r.Health).ToArray();
+            all.TryGetValue(KeyOf(boss, noHit, health, damage), out Record r);
+            return r;
         }
 
-        /// <summary>Dopisuje walkę. Zwraca, które rekordy tego ustawienia padły.</summary>
-        public static Beaten Add(Boss boss, int health, int damage, Outcome outcome, float seconds, int hits)
+        private static string KeyOf(Boss boss, bool noHit, int health, int damage) =>
+            string.Join("\t", new[] { Slot, boss.Key, noHit ? Clean : Normal, health.ToString(), damage.ToString() });
+
+        /// <summary>Dopisuje walkę. Zwraca, czy padł rekord tego ustawienia.</summary>
+        public static bool Add(Boss boss, bool noHit, int health, int damage, Outcome outcome, float seconds)
         {
             Load();
-            string key = string.Join("\t", new[] { Slot, boss.Key, health.ToString(), damage.ToString() });
-            if (!all.TryGetValue(key, out Record r)) all[key] = r = new Record { Health = health, Damage = damage };
+            string key = KeyOf(boss, noHit, health, damage);
+            if (!all.TryGetValue(key, out Record r)) all[key] = r = new Record { NoHit = noHit, Health = health, Damage = damage };
             r.Tries++;
-            Beaten beaten = Beaten.None;
-            if (outcome == Outcome.Won)
-            {
-                r.Wins++;
-                if (r.Best == 0 || seconds < r.Best) { r.Best = seconds; beaten |= Beaten.Time; }
-                if (hits == 0 && (r.BestClean == 0 || seconds < r.BestClean)) { r.BestClean = seconds; beaten |= Beaten.Clean; }
-            }
+            if (outcome == Outcome.Won) r.Wins++;
+            bool record = outcome == Outcome.Won && (r.Best == 0 || seconds < r.Best);
+            if (record) r.Best = seconds;
             Save();
-            return beaten;
+            return record;
         }
 
         private static string Slot => GameManager.instance.profileID.ToString();
@@ -63,9 +60,9 @@ namespace PikselytMod
                 foreach (string line in File.ReadAllLines(file))
                 {
                     string[] c = line.Split('\t');
-                    if (c.Length == 8 && int.TryParse(c[2], out int health) && int.TryParse(c[3], out int damage) && int.TryParse(c[4], out int tries)
-                        && int.TryParse(c[5], out int wins) && Number(c[6], out float best) && Number(c[7], out float clean))
-                        read[string.Join("\t", c.Take(4).ToArray())] = new Record { Health = health, Damage = damage, Tries = tries, Wins = wins, Best = best, BestClean = clean };
+                    if (c.Length == 8 && (c[2] == Normal || c[2] == Clean) && int.TryParse(c[3], out int health) && int.TryParse(c[4], out int damage) && int.TryParse(c[5], out int tries)
+                        && int.TryParse(c[6], out int wins) && Number(c[7], out float best))
+                        read[string.Join("\t", c.Take(5).ToArray())] = new Record { NoHit = c[2] == Clean, Health = health, Damage = damage, Tries = tries, Wins = wins, Best = best };
                     else Log.Error("rekordy: pomijam nieczytelny wiersz „" + line + "”");
                 }
             all = read;
@@ -76,7 +73,7 @@ namespace PikselytMod
         {
             try
             {
-                File.WriteAllLines(file + ".nowy", all.Select(p => string.Join("\t", new[] { p.Key, p.Value.Tries.ToString(), p.Value.Wins.ToString(), Text(p.Value.Best), Text(p.Value.BestClean) })).ToArray());
+                File.WriteAllLines(file + ".nowy", all.Select(p => string.Join("\t", new[] { p.Key, p.Value.Tries.ToString(), p.Value.Wins.ToString(), Text(p.Value.Best) })).ToArray());
                 if (File.Exists(file)) File.Delete(file);
                 File.Move(file + ".nowy", file);
             }

@@ -48,10 +48,10 @@ namespace PikselytMod
             return new Stat { Value = Ui.Label(t, 38, Ui.Silk, new Vector2(x, -178), new Vector2(400, 50)), Note = Ui.Label(t, 22, Ui.Dim, new Vector2(x, -217), new Vector2(400, 36)) };
         }
 
-        public void Fill(Boss boss, Outcome outcome, float seconds, int hitCount, Beaten beaten)
+        public void Fill(Boss boss, Outcome outcome, float seconds, int hitCount, bool newRecord)
         {
             bool won = outcome == Outcome.Won;
-            Record best = Records.Of(boss).FirstOrDefault(r => r.Health == Rematch.UsedHealth && r.Damage == Rematch.UsedDamage);
+            Record best = Records.Of(boss, Rematch.NoHit, Rematch.UsedHealth, Rematch.UsedDamage);
             word.text = Texts.Of(won ? Texts.T.Won : Texts.T.Lost);
             word.color = won ? Ui.Gold : Ui.Dim;
             portrait.sprite = boss.Entry ? boss.Entry.EnemySprite : null;
@@ -60,14 +60,12 @@ namespace PikselytMod
             time.Value.text = Ui.Time_(seconds);
             time.Note.text = Texts.Of(Texts.T.Best) + "  " + Ui.OrDash(best?.Best ?? 0);
             hits.Value.text = Ui.HitText(hitCount);
-            hits.Value.color = won && hitCount == 0 ? Ui.Gold : Ui.Silk;
-            hits.Note.text = Texts.Of(Texts.T.Clean) + "  " + Ui.OrDash(best?.BestClean ?? 0);
-            scale.Value.text = Rematch.UsedHealth + "%  x" + Rematch.UsedDamage;
+            hits.Value.color = won && Rematch.NoHit ? Ui.Gold : Ui.Silk;
+            hits.Note.text = Texts.Of(Rematch.NoHit ? Texts.T.Clean : Texts.T.Normal);
+            scale.Value.text = Rematch.UsedHealth + "%" + (Rematch.UsedDamage > 0 ? "  +" + Rematch.UsedDamage : "");
             scale.Note.text = Texts.Of(Texts.T.Wins) + "  " + (best?.Wins ?? 0) + "/" + (best?.Tries ?? 0);
-            time.Note.color = (beaten & Beaten.Time) != 0 ? Ui.Gold : Ui.Dim;
-            hits.Note.color = (beaten & Beaten.Clean) != 0 ? Ui.Gold : Ui.Dim;
-            string[] which = new[] { (Beaten.Time, Texts.T.Best), (Beaten.Clean, Texts.T.Clean) }.Where(x => (beaten & x.Item1) != 0).Select(x => Texts.Of(x.Item2)).ToArray();
-            record.text = which.Length > 0 ? Texts.Of(Texts.T.Record) + ": " + string.Join(", ", which) : "";
+            time.Note.color = newRecord ? Ui.Gold : Ui.Dim;
+            record.text = newRecord ? Texts.Of(Texts.T.Record) : "";
             option = 0;
             DrawOptions();
         }

@@ -37,20 +37,24 @@ namespace PikselytMod
             Panel.Hotkey = key.Value;
             key.SettingChanged += (s, e) => Panel.Hotkey = key.Value;
 
+            Panel.Kind = Config.Bind("Walki", "RodzajWalki", FightKind.Zwykla, Describe(Texts.T.Kind, Texts.T.KindInfo, null, Texts.T.Normal, Texts.T.Clean));
+
             var health = Config.Bind("Walki", "ZdrowieBossa", BossHealth.Zwykle, Describe(Texts.T.Health, Texts.T.HealthInfo, "100%|150%|200%|300%"));
             Rematch.HealthPercent = (int)health.Value;
             health.SettingChanged += (s, e) => Rematch.HealthPercent = (int)health.Value;
 
-            var damage = Config.Bind("Walki", "ObrazeniaBossa", BossDamage.Zwykle, Describe(Texts.T.Damage, Texts.T.DamageInfo, "x1|x2|x3"));
-            Rematch.DamageMultiplier = (int)damage.Value;
-            damage.SettingChanged += (s, e) => Rematch.DamageMultiplier = (int)damage.Value;
+            var damage = Config.Bind("Walki", "ObrazeniaBossa", BossDamage.Zwykle, Describe(Texts.T.Damage, Texts.T.DamageInfo, "+0|+1|+2|+3"));
+            Rematch.ExtraDamage = (int)damage.Value;
+            damage.SettingChanged += (s, e) => Rematch.ExtraDamage = (int)damage.Value;
             Panel.Install();
         }
 
-        private static ConfigDescription Describe(Texts.T name, Texts.T info, string values) =>
-            new ConfigDescription(Texts.Polish(info), null, Texts.Tags(name, info, values));
+        private static ConfigDescription Describe(Texts.T name, Texts.T info, string values, params Texts.T[] named) =>
+            new ConfigDescription(Texts.Polish(info), null, Texts.Tags(name, info, values, named));
     }
 
     public enum BossHealth { Zwykle = 100, Poltora = 150, Podwojne = 200, Potrojne = 300 }
-    public enum BossDamage { Zwykle = 1, Podwojne = 2, Potrojne = 3 }
+    /// <summary>O ile masek więcej zabiera cios bossa.</summary>
+    public enum BossDamage { Zwykle = 0, Plus1 = 1, Plus2 = 2, Plus3 = 3 }
+    public enum FightKind { Zwykla, BezTrafienia }
 }

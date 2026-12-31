@@ -21,7 +21,9 @@ namespace PikselytMod
 
         private enum Stage { None, Going, Waiting, Fighting, Won, Dying, Concluded, Returning }
 
-        public static int HealthPercent = 100, DamageMultiplier = 1;
+        public static int HealthPercent = 100, ExtraDamage = 0;
+        /// <summary>Walka bez trafienia: pierwsze trafienie od razu ją kończy.</summary>
+        public static bool NoHit { get; private set; }
 
         public static Boss Current { get; private set; }
         public static float Seconds { get; private set; }
@@ -35,7 +37,7 @@ namespace PikselytMod
         /// <summary>Bossowie pokonani przed tą walką.</summary>
         public static Boss[] Choices { get; private set; } = new Boss[0];
         /// <summary>Walka rozstrzygnięta: boss, wynik, czas, trafienia, nowy rekord. Hornet jest wtedy jeszcze na arenie.</summary>
-        public static event Action<Boss, Outcome, float, int, Beaten> Finished;
+        public static event Action<Boss, Outcome, float, int, bool> Finished;
 
         private const float PlaceLimit = 10f, BenchLimit = 15f;
         private static bool chained; // po powrocie od razu rusza następna walka, ławki nie widać
@@ -103,7 +105,8 @@ namespace PikselytMod
             owed.Clear();
             placed = kicked = false;
             health = boss.Final ? 100 : HealthPercent;
-            damage = boss.Final ? 1 : DamageMultiplier;
+            NoHit = Panel.NoHit;
+            damage = boss.Final || NoHit ? 0 : ExtraDamage;
             stage = Stage.Going;
             darkFrom = Time.realtimeSinceStartup;
             instance.StartCoroutine(instance.Go());
@@ -292,8 +295,8 @@ namespace PikselytMod
         private void Conclude(Outcome outcome)
         {
             Boss boss = Current;
-            Log.Info("koniec walki: " + boss.Journal + ", " + outcome + ", czas " + Seconds.ToString("0.00") + ", trafienia " + Hits);
-            Beaten record = Seconds > 0 ? Records.Add(boss, health, damage, outcome, Seconds, Hits) : Beaten.None;
+            Log.Info("koniec walki: " + boss.Journal + ", " + outcome + ", czas " + Seconds.ToString("0.00") + ", trafienia " + Hits + (NoHit ? ", bez trafienia" : ""));
+            bool record = Seconds > 0 && Records.Add(boss, NoHit, health, damage, outcome, Seconds);
             dead = outcome == Outcome.Lost;
             stage = Stage.Concluded;
             Entrance.Stop();
@@ -467,18 +470,34 @@ namespace PikselytMod
         [HarmonyPatch(typeof(HeroController), nameof(HeroController.TakeDamage))]
         private static class HeroHurt
         {
-            private static void Prefix(ref int damageAmount, HazardType hazardType)
+            private const DamagePropertyFlags Fixed = DamagePropertyFlags.Flame | DamagePropertyFlags.Void;
+
+            private static void Prefix(ref int damageAmount, HazardType hazardType, ref DamagePropertyFlags damagePropertyFlags)
             {
-                if (Running && damageAmount > 0 && hazardType == HazardType.ENEMY) damageAmount *= damage;
+                if (!Running || damage == 0 || damageAmount <= 0 || hazardType != HazardType.ENEMY && hazardType != HazardType.EXPLOSION) return;
+                if ((damagePropertyFlags & Fixed) != 0 && (damagePropertyFlags & DamagePropertyFlags.HazardDamageOverride) == 0)
+                {
+                    // ogień i pustka zawsze zabierają 2; bez tego znacznika gra wpisałaby 2 już po naszej dopłacie
+                    damageAmount = 2;
+                    damagePropertyFlags |= DamagePropertyFlags.HazardDamageOverride;
+                }
+                damageAmount += damage;
             }
         }
 
-        /// <summary>No hit znaczy: ani razu nie ubyło zdrowia. Strata niebieskich masek też się liczy.</summary>
+        /// <summary>
+        /// Trafienie znaczy: ubyło zdrowia, także niebieskiego. W walce bez trafienia od razu spada do zera, więc gra sama kończy ją śmiercią;
+        /// ani niebieskie maski, ani Pęknięta Maska nie ratują. Ciosy już po śmierci bossa nie liczą się.
+        /// </summary>
         [HarmonyPatch(typeof(PlayerData), nameof(PlayerData.TakeHealth))]
         private static class HealthLost
         {
             private static int depth;
             private static void Prefix(int amount) { if (depth++ == 0 && amount > 0 && Clock) Hits++; }
+            private static void Postfix(PlayerData __instance, int amount)
+            {
+                if (depth == 1 && amount > 0 && NoHit && stage == Stage.Fighting && deadAt < 0) __instance.health = __instance.healthBlue = 0;
+            }
             private static void Finalizer() => depth--;
         }
     }

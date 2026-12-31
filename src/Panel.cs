@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using BepInEx.Configuration;
 using GlobalEnums;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -20,6 +21,9 @@ namespace PikselytMod
         private enum From { Shortcut, PauseMenu, Summary }
 
         public static Key Hotkey = Key.F7;
+        /// <summary>Wybrany rodzaj walki. Zapamiętuje się w ustawieniach.</summary>
+        public static ConfigEntry<FightKind> Kind;
+        public static bool NoHit => Kind.Value == FightKind.BezTrafienia;
         private static Panel instance;
         private Font font;
         private ListView list;
@@ -115,8 +119,8 @@ namespace PikselytMod
             if (on && !clockIcon.gameObject.activeSelf) Art.Load();
             clockIcon.gameObject.SetActive(on);
             string time = Ui.Time_(Rematch.Seconds);
-            clock.text = on ? time + "\n" + Ui.HitText(Rematch.Hits) : "";
-            clock.color = Rematch.Hits == 0 ? Ui.Gold : Ui.Silk;
+            clock.text = on ? time + "\n" + (Rematch.NoHit ? Texts.Of(Texts.T.Clean) : Ui.HitText(Rematch.Hits)) : "";
+            clock.color = Rematch.NoHit ? Ui.Gold : Ui.Silk;
             clockIcon.color = clock.color;
             if (on) clockIcon.rectTransform.anchoredPosition = new Vector2(-36 - TimeWidth(time) - 22, -43);
         }
@@ -135,6 +139,7 @@ namespace PikselytMod
             Platform.MenuActions menu = Platform.Current.GetMenuAction(a, ignoreAttack: true);
             if (menu == Platform.MenuActions.Cancel || a.Pause.WasPressed || k != null && (k.escapeKey.wasPressedThisFrame || k[Hotkey].wasPressedThisFrame)) { Close(); return; }
             if (menu == Platform.MenuActions.Submit || k != null && k.enterKey.wasPressedThisFrame) { Choose(); return; }
+            if (a.PaneLeft.WasPressed || a.PaneRight.WasPressed || k != null && k.tabKey.wasPressedThisFrame) { ChooseKind(!NoHit); return; }
             if (a.Right.WasPressed || k != null && k.rightArrowKey.wasPressedThisFrame) MoveBy(1);
             else if (a.Left.WasPressed || k != null && k.leftArrowKey.wasPressedThisFrame) MoveBy(-1);
             else if (a.Down.WasPressed || k != null && k.downArrowKey.wasPressedThisFrame) MoveRow(1);
@@ -147,8 +152,18 @@ namespace PikselytMod
             dragging = m.leftButton.isPressed && (dragging || m.leftButton.wasPressedThisFrame && list.OnBar(m.position.ReadValue()));
             if (dragging) { list.DragBar(m.position.ReadValue()); return; }
             if (!m.leftButton.wasPressedThisFrame) return;
+            int kind = list.KindUnder(m.position.ReadValue());
+            if (kind >= 0) { ChooseKind(kind == 1); return; }
             int hit = list.IconUnder(m.position.ReadValue());
             if (hit == selected) Choose(); else if (hit >= 0) Select(hit);
+        }
+
+        private void ChooseKind(bool noHit)
+        {
+            if (noHit == NoHit) return;
+            Kind.Value = noHit ? FightKind.BezTrafienia : FightKind.Zwykla;
+            Ui.PlayMove();
+            list.Draw(bosses, selected);
         }
 
         private void SummaryControls(Keyboard k)
@@ -167,7 +182,7 @@ namespace PikselytMod
 
         // ---------- podsumowanie ----------
 
-        private void ShowSummary(Boss boss, Outcome outcome, float seconds, int hits, Beaten record)
+        private void ShowSummary(Boss boss, Outcome outcome, float seconds, int hits, bool record)
         {
             Art.Load();
             last = boss;

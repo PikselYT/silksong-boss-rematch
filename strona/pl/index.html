@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pikselyt.github.io/silksong-boss-rematch/pl/">
 <meta property="og:title" content="Walki z bossami, mod do Silksonga">
-<meta property="og:description" content="Usiądź na ławce, wybierz pokonanego bossa i walcz jeszcze raz. Z licznikiem czasu, znacznikiem walki bez trafienia i rekordami.">
+<meta property="og:description" content="Usiądź na ławce, wybierz pokonanego bossa i walcz jeszcze raz. Z licznikiem czasu, walką bez trafienia i rekordami.">
 <meta property="og:image" content="https://pikselyt.github.io/silksong-boss-rematch/img/og-pl.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -25,14 +25,14 @@
 </head>
 <body>
 <header class="gora">
-  <img class="tlo" src="../img/walka-pl.jpg" alt="Siostra Drzazga wisi nad Hornet. W prawym górnym rogu czas walki i napis bez trafienia" width="1600" height="900" fetchpriority="high">
+  <img class="tlo" src="../img/walka-pl.jpg" alt="Siostra Drzazga wisi nad Hornet. W prawym górnym rogu czas walki i liczba trafień" width="1600" height="900" fetchpriority="high">
   <div class="pasek">
     <a href="https://pikselyt.github.io/silksong-mody/pl/">Wszystkie mody do Silksonga</a>
     <nav class="jezyki" aria-label="Język"><a href="../" data-jezyk="en" lang="en">English</a><a href="./" data-jezyk="pl" lang="pl" aria-current="page">Polski</a></nav>
   </div>
   <div class="tytul">
     <h1>Walki z&nbsp;bossami</h1>
-    <p class="lead">Mod do Hollow Knight: Silksong. Walcz jeszcze raz z bossem, którego już masz pokonanego, ile razy chcesz. Mod mierzy czas i pokazuje, czy obyło się bez trafienia.</p>
+    <p class="lead">Mod do Hollow Knight: Silksong. Walcz jeszcze raz z bossem, którego już masz pokonanego, ile razy chcesz. Mod mierzy czas i zapisuje rekordy, a w walce bez trafienia pierwszy cios kończy próbę.</p>
     <p class="akcja"><a class="btn" href="https://github.com/PikselYT/silksong-mody/releases/latest/download/SilksongMody.exe">Pobierz instalator</a><a href="https://github.com/PikselYT/silksong-boss-rematch/releases">Tylko ten mod</a></p>
     <p class="drobne">Na Windows, gra w wersji GOG albo Steam. W instalatorze zaznacz pozycję Walki z bossami.</p>
   </div>
@@ -42,7 +42,7 @@
 <section class="wybor">
   <h2>Bossa wybierasz na ławce</h2>
   <!-- Na telefonie: sam portret z opisem i wynikami, bo w całym ekranie napisy byłyby nieczytelne. -->
-  <picture><source media="(max-width:600px)" srcset="../img/lista-pl-tel.jpg" width="980" height="900"><img src="../img/lista-pl.jpg" alt="Lista bossów: po lewej okrągłe ikony, po prawej portret Siostry Drzazgi, opis, wybrane zdrowie i obrażenia oraz wyniki" width="1600" height="900"></picture>
+  <picture><source media="(max-width:600px)" srcset="../img/lista-pl-tel.jpg" width="970" height="870"><img src="../img/lista-pl.jpg" alt="Lista bossów: po lewej okrągłe ikony, po prawej portret Siostry Drzazgi, opis, wybrane zdrowie i obrażenia oraz wyniki" width="1600" height="900"></picture>
   <div>
     <p>Gdy Hornet siedzi na ławce, w menu pauzy jest nowa pozycja: Walki z bossami. Tę samą listę otwiera klawisz <kbd>F7</kbd>.</p>
     <p>Każdy pokonany boss ma swoją ikonę z dziennika łowcy. Obok widać portret, opis i Twoje wyniki. Wybierasz padem, klawiaturą albo myszą.</p>
@@ -51,16 +51,17 @@
 </section>
 
 <section class="para odwrotnie">
-  <img src="../img/opcje-pl.jpg" alt="Ustawienia moda Walki z bossami w menu gry: Zdrowie bossa 100% i Obrażenia bossa x1" width="1400" height="700" loading="lazy">
+  <img src="../img/opcje-pl.jpg" alt="Ustawienia moda Walki z bossami w menu gry: rodzaj walki, zdrowie bossa i obrażenia bossa" width="1400" height="700" loading="lazy">
   <div>
     <h2>Możesz utrudnić walkę</h2>
-    <p>Dwa ustawienia są w menu głównym: Mody, potem Walki z bossami.</p>
+    <p>W walce bez trafienia pierwszy cios od razu kończy próbę. Rodzaj walki przełączysz prosto na liście.</p>
+    <p>Zwykła walka ma jeszcze dwa ustawienia, w menu głównym: Mody, potem Walki z bossami.</p>
     <dl class="wartosci">
       <div><dt>Zdrowie bossa</dt><dd><b>100%</b> <span>150%</span> <span>200%</span> <span>300%</span></dd></div>
-      <div><dt>Obrażenia bossa</dt><dd><b>x1</b> <span>x2</span> <span>x3</span></dd></div>
+      <div><dt>Obrażenia bossa</dt><dd><b>+0</b> <span>+1</span> <span>+2</span> <span>+3</span></dd></div>
     </dl>
     <p>Fazy walki przesuwają się razem ze zdrowiem, więc boss z 300% zmienia zachowanie w tym samym momencie walki co zwykle.</p>
-    <p>Każdy boss ma dwa rekordy przy każdym z 12 połączeń ustawień: najszybszą wygraną i najszybszą wygraną bez trafienia.</p>
+    <p>Obrażenia bossa to liczba dodatkowych masek, które zabiera cios. Zdrowie działa też w walce bez trafienia. Najszybsza wygrana zapisuje się osobno dla rodzaju walki i ustawień.</p>
   </div>
 </section>
 
@@ -110,7 +111,7 @@
   <h2>Pozostałe mody</h2>
   <p class="linki"><a href="https://pikselyt.github.io/silksong-stats/pl/">Statystyki</a><a href="https://pikselyt.github.io/silksong-qol/pl/">Wygoda</a><a href="https://pikselyt.github.io/silksong-po-polsku/">Spolszczenie</a><a href="https://pikselyt.github.io/silksong-mody/pl/">Wszystkie w jednym instalatorze</a></p>
   <p class="linki"><a href="https://github.com/PikselYT/silksong-boss-rematch">Kod źródłowy</a><a href="https://github.com/PikselYT/silksong-boss-rematch/issues">Zgłoś błąd</a></p>
-  <p>Projekt fanowski PikselYT, niezwiązany z Team Cherry. Hollow Knight: Silksong jest własnością Team Cherry.</p>
+  <p>Projekt fanowski PikselYT, niezwiązany z Team Cherry. Hollow Knight: Silksong jest własnością Team Cherry. Kod, napisy i strona powstały z pomocą Claude'a, AI firmy Anthropic.</p>
 </footer>
 <script src="../bossowie.js"></script>
 <script src="../script.js"></script>
