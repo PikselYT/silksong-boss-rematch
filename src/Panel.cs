@@ -181,7 +181,7 @@ namespace PikselytMod
         /// <summary>Miękka poświata za portretem, bo wielu bossów jest prawie czarnych jak tło.</summary>
         private void Glow(Transform parent, Vector2 at)
         {
-            Image i = Picture(parent, new Color(0.3f, 0.32f, 0.42f));
+            Image i = Picture(parent, new Color(0.13f, 0.14f, 0.19f));
             i.sprite = glow;
             i.rectTransform.anchoredPosition = at;
             i.rectTransform.sizeDelta = new Vector2(1000, 620);
