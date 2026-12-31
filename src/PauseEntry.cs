@@ -65,7 +65,7 @@ namespace PikselytMod
             if (!button) Build(ui.pauseMenuScreen);
             label.text = Texts.Of(Texts.T.Mod);
             Transform row = Row(button.transform, ui.pauseMenuScreen.transform);
-            row.gameObject.SetActive(PlayerData.instance.atBench && !Rematch.Running);
+            row.gameObject.SetActive(Switch.On && PlayerData.instance.atBench && !Rematch.Running);
             PauseMenuButton resume = ui.pauseMenuScreen.GetComponentsInChildren<PauseMenuButton>(true).First(b => b.pauseButtonType == PauseMenuButton.PauseButtonType.Continue);
             Transform above = Row(resume.transform, ui.pauseMenuScreen.transform), bench = row.parent.Find(BenchReturnRow);
             if (bench) above = bench;

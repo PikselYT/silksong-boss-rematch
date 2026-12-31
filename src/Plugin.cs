@@ -14,6 +14,7 @@ namespace PikselytMod
         /// <summary>Części moda startują osobno. Gdy aktualizacja gry zepsuje jedną, pozostałe działają dalej, a w logu jest powód.</summary>
         private void Awake()
         {
+            Start("włącznik", () => Switch.Install(Config));
             // Bez działającej ochrony zapisu walki nie mogą ruszyć.
             if (Start("ochrona zapisu", () => SaveGuard.Install(harmony)) && Start("walki", () => Rematch.Install(harmony))) { if (Start("lista i licznik", StartPanel)) Start("menu pauzy", () => PauseEntry.Install(harmony)); }
             PatchCheck.Watch(harmony);

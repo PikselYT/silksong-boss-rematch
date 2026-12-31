@@ -1,0 +1,151 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PikselytMod
+{
+    /// <summary>Wybór walki: po lewej ikony z dziennika łowcy, po prawej boss, jego opis i wyniki.</summary>
+    internal class ListView
+    {
+        private const int ShownRecords = 4;
+        private const float Left = -500, Right = 430;
+        private static readonly Color Faded = new Color(0.5f, 0.5f, 0.52f), Disc = new Color(0.07f, 0.07f, 0.1f), Rim = new Color(0.75f, 0.76f, 0.82f, 0.45f);
+
+        private class Avatar { public RectTransform Box; public Image Icon, Rim; }
+
+        public readonly CanvasGroup Group;
+        private readonly RectTransform grid, cursor;
+        private readonly Text title, none, keys, name, about, scale, noRecords;
+        private readonly Text[] columns;
+        private readonly Image portrait;
+        private readonly Sprite ring = Ui.Circle(121, 3.5f), disc = Ui.Circle(0, 124);
+        private readonly List<Avatar> avatars = new List<Avatar>();
+        private int wide = 6;
+        private float cell;
+        private Vector2 cursorAt;
+
+        public bool Shown => Group.gameObject.activeSelf;
+        public int Columns => wide;
+
+        public ListView(Transform parent)
+        {
+            Group = Ui.Screen(parent, "Lista", 0.9f);
+            Transform t = Group.transform;
+            Ui.Art_(t, Art.Top, new Vector2(0, 482), 1, 16);
+            title = Ui.Label(t, 50, Ui.Silk, new Vector2(0, 415), new Vector2(1500, 70));
+
+            grid = new GameObject("Ikony", typeof(RectTransform)).GetComponent<RectTransform>();
+            grid.SetParent(t, false);
+            grid.anchoredPosition = new Vector2(Left, -30);
+            cursor = new GameObject("Zaznaczenie", typeof(RectTransform)).GetComponent<RectTransform>();
+            cursor.SetParent(grid, false);
+            for (int i = 0; i < 4; i++)
+            {
+                Image c = Ui.Art_(cursor, Art.Corner, Vector2.zero, 0.62f);
+                c.rectTransform.anchorMin = c.rectTransform.anchorMax = new Vector2(i == 1 || i == 2 ? 1 : 0, i < 2 ? 1 : 0);
+                c.rectTransform.localEulerAngles = new Vector3(0, 0, -90 * i);
+            }
+            none = Ui.Label(t, 32, Ui.Dim, new Vector2(Left, -30), new Vector2(720, 120));
+
+            portrait = Ui.Portrait(t, new Vector2(Right, 190), new Vector2(700, 350));
+            name = Ui.Label(t, 46, Ui.Silk, new Vector2(Right, -28), new Vector2(860, 60));
+            Ui.Art_(t, Art.Spacer, new Vector2(Right, -68), 0.8f);
+            about = Ui.Label(t, 23, Ui.Dim, new Vector2(Right, -134), new Vector2(860, 96), TextAnchor.UpperCenter);
+            about.horizontalOverflow = HorizontalWrapMode.Wrap;
+            scale = Ui.Label(t, 26, Ui.Silk, new Vector2(Right, -210), new Vector2(860, 40));
+            noRecords = Ui.Label(t, 26, Ui.Dim, new Vector2(Right, -290), new Vector2(860, 40));
+            columns = new[] { 95f, 330f, 555f, 760f }.Select(x => Ui.Label(t, 24, Ui.Silk, new Vector2(x, -335), new Vector2(240, 180), TextAnchor.UpperCenter)).ToArray();
+            Ui.Art_(t, Art.Bottom, new Vector2(0, -452), 0.8f, 16);
+            keys = Ui.Label(t, 22, Ui.Dim, new Vector2(0, -508), new Vector2(1500, 40));
+            Group.gameObject.SetActive(false);
+        }
+
+        /// <summary>Im mniej bossów, tym większe ikony, żeby lista nigdy nie wyglądała na pustą.</summary>
+        private void Layout(int count)
+        {
+            wide = count <= 6 ? 3 : count <= 16 ? 4 : 6;
+            cell = wide == 3 ? 230 : wide == 4 ? 185 : 134;
+            while (avatars.Count < count) avatars.Add(NewAvatar());
+            int rows = (count + wide - 1) / wide, across = Mathf.Min(count, wide);
+            for (int i = 0; i < avatars.Count; i++)
+            {
+                avatars[i].Box.gameObject.SetActive(i < count);
+                avatars[i].Box.anchoredPosition = new Vector2((i % wide - (across - 1) / 2f) * cell, ((rows - 1) / 2f - i / wide) * cell);
+                avatars[i].Box.sizeDelta = Vector2.one * (cell - 22);
+            }
+        }
+
+        private Avatar NewAvatar()
+        {
+            var box = new GameObject("Ikona", typeof(RectTransform)).GetComponent<RectTransform>();
+            box.SetParent(grid, false);
+            Image back = Ui.Picture(box, Disc);
+            back.sprite = disc;
+            back.gameObject.AddComponent<Mask>();
+            Ui.Stretch(back.rectTransform);
+            var a = new Avatar { Box = box, Icon = Ui.Picture(back.transform, Color.white), Rim = Ui.Picture(box, Rim) };
+            a.Icon.useSpriteMesh = true;
+            a.Icon.preserveAspect = true;
+            Ui.Stretch(a.Icon.rectTransform);
+            a.Rim.sprite = ring;
+            Ui.Stretch(a.Rim.rectTransform);
+            return a;
+        }
+
+        public void Draw(List<Boss> bosses, int selected)
+        {
+            title.text = Texts.Of(Texts.T.Mod);
+            keys.text = Texts.Of(Texts.T.Keys);
+            none.text = bosses.Count == 0 ? Texts.Of(Texts.T.None) : "";
+            Layout(bosses.Count);
+            for (int i = 0; i < bosses.Count; i++)
+            {
+                Sprite icon = bosses[i].Entry ? bosses[i].Entry.IconSprite : null;
+                avatars[i].Icon.sprite = icon;
+                avatars[i].Icon.enabled = icon;
+                avatars[i].Icon.color = i == selected ? Color.white : Faded;
+                avatars[i].Rim.color = i == selected ? Ui.Silk : Rim;
+            }
+            cursor.gameObject.SetActive(bosses.Count > 0);
+            cursor.SetAsLastSibling();
+            if (bosses.Count > 0) cursorAt = avatars[selected].Box.anchoredPosition;
+
+            Boss boss = bosses.Count > 0 ? bosses[selected] : null;
+            portrait.sprite = boss != null && boss.Entry ? boss.Entry.EnemySprite : null;
+            portrait.enabled = portrait.sprite;
+            name.text = boss != null ? boss.Name : "";
+            about.text = boss != null && boss.Entry ? boss.Entry.Description.ToString() : "";
+            scale.text = boss == null ? "" : Texts.Of(Texts.T.Health) + " " + Rematch.HealthPercent + "%     " + Texts.Of(Texts.T.Damage) + " x" + Rematch.DamageMultiplier;
+            DrawRecords(boss);
+        }
+
+        /// <summary>Narożniki przeskakują na nową ikonę i lekko pulsują, jak w ekwipunku gry.</summary>
+        public void Animate(bool jump)
+        {
+            float t = jump ? 1 : 1 - Mathf.Exp(-22 * Time.unscaledDeltaTime);
+            cursor.anchoredPosition = Vector2.Lerp(cursor.anchoredPosition, cursorAt, t);
+            cursor.sizeDelta = Vector2.one * (cell - 26 + 5 * Mathf.Sin(Time.unscaledTime * 4));
+        }
+
+        public int IconUnder(Vector2 mouse) => avatars.FindIndex(a => a.Box.gameObject.activeSelf && RectTransformUtility.RectangleContainsScreenPoint(a.Box, mouse, null));
+
+        /// <summary>Wiersz na każde ustawienie, przy którym ta walka już była. Obecne ustawienie jest złote.</summary>
+        private void DrawRecords(Boss boss)
+        {
+            foreach (Text c in columns) c.text = "";
+            noRecords.text = "";
+            if (boss == null) return;
+            Record[] all = Records.Of(boss);
+            if (all.Length == 0) { noRecords.text = Texts.Of(Texts.T.NoRecords); return; }
+            bool Current(Record r) => r.Health == Rematch.HealthPercent && r.Damage == Rematch.DamageMultiplier;
+            Record[] shown = all.Where(Current).Concat(all.Where(r => !Current(r))).Take(ShownRecords).ToArray();
+            void Column(int i, Texts.T head, System.Func<Record, string> value) => columns[i].text =
+                "<color=#9E9992>" + Texts.Of(head) + "</color>\n" + string.Join("\n", shown.Select(r => Current(r) ? "<color=#FFCC59>" + value(r) + "</color>" : value(r)).ToArray());
+            Column(0, Texts.T.Scale, r => r.Health + "%  x" + r.Damage);
+            Column(1, Texts.T.Best, r => Ui.OrDash(r.Best));
+            Column(2, Texts.T.Clean, r => Ui.OrDash(r.BestClean));
+            Column(3, Texts.T.Wins, r => r.Wins + "/" + r.Tries);
+        }
+    }
+}

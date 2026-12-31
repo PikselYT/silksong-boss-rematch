@@ -12,14 +12,14 @@ namespace PikselytMod
     internal enum Outcome { Won, Lost, Left }
 
     /// <summary>
-    /// Przebieg jednej powtórki: ławka, arena, walka, ławka. Postęp gry jest odłożony na bok przed wyjściem
+    /// Przebieg jednej powtórki: ławka, arena, walka, podsumowanie na arenie, ławka. Postęp gry jest odłożony na bok przed wyjściem
     /// i wraca w całości, niezależnie od tego, jak walka się skończy.
     /// </summary>
     internal class Rematch : MonoBehaviour
     {
         private const float AfterWin = 3f;
 
-        private enum Stage { None, Going, Waiting, Fighting, Won, Returning }
+        private enum Stage { None, Going, Waiting, Fighting, Won, Dying, Concluded, Returning }
 
         public static int HealthPercent = 100, DamageMultiplier = 1;
 
@@ -28,16 +28,21 @@ namespace PikselytMod
         public static int Hits { get; private set; }
         public static bool Running => stage != Stage.None;
         public static bool Clock => stage == Stage.Fighting || stage == Stage.Won;
-        /// <summary>Zasłona ekranu: od wyruszenia do chwili, gdy Hornet stoi już przed areną.</summary>
-        public static bool Hidden => stage == Stage.Going || stage == Stage.Waiting && !placed;
-        /// <summary>Boss, wynik, czas, trafienia, nowy rekord.</summary>
+        /// <summary>Walka rozstrzygnięta, Hornet czeka na arenie na wybór z podsumowania.</summary>
+        public static bool Concluded => stage == Stage.Concluded;
+        /// <summary>Zasłona ekranu: od wyruszenia do chwili, gdy Hornet stoi już przed areną, i w drodze powrotnej.</summary>
+        public static bool Hidden => chained || stage == Stage.Going || stage == Stage.Returning || stage == Stage.Waiting && !placed;
+        /// <summary>Bossowie pokonani przed tą walką.</summary>
+        public static Boss[] Choices { get; private set; } = new Boss[0];
+        /// <summary>Walka rozstrzygnięta: boss, wynik, czas, trafienia, nowy rekord. Hornet jest wtedy jeszcze na arenie.</summary>
         public static event Action<Boss, Outcome, float, int, bool> Finished;
 
-        private const float PlaceLimit = 10f;
+        private const float PlaceLimit = 10f, BenchLimit = 15f;
+        private static bool chained; // po powrocie od razu rusza następna walka, ławki nie widać
         public static int UsedHealth => health;
         public static int UsedDamage => damage;
         private static Stage stage;
-        private static bool placed;
+        private static bool placed, dead;
         private static int health, damage; // ustawienia z chwili startu, zmiana w pauzie nie rusza trwającej walki
         private static Rematch instance;
         private static Snapshot before;
@@ -64,6 +69,7 @@ namespace PikselytMod
         {
             GameManager gm = GameManager.SilentInstance;
             HeroController hero = HeroController.SilentInstance;
+            if (!Switch.On) return "mod jest wyłączony w opcjach";
             if (Running) return "walka już trwa";
             if (!gm || !hero || gm.playerData == null || !gm.IsGameplayScene()) return "poza rozgrywką";
             if (gm.GameState != GameState.PLAYING) return "stan gry " + gm.GameState;
@@ -78,6 +84,7 @@ namespace PikselytMod
             string reason = WhyNot() ?? (boss.IsDefeated ? null : "boss nie był jeszcze pokonany");
             if (reason != null) { Log.Info("walka odrzucona: " + reason); return false; }
             Current = boss;
+            Choices = Boss.Beaten().ToArray();
             Seconds = 0;
             Hits = 0;
             enemies.Clear();
@@ -135,7 +142,7 @@ namespace PikselytMod
             GameManager gm = GameManager.SilentInstance;
             if (stage == Stage.None || stage == Stage.Returning || !gm) return;
             if (gm.IsMenuScene()) { Forget(); return; } // wyjście do menu: na dysku został stan sprzed walki
-            if (stage == Stage.Going) return;
+            if (stage == Stage.Going || stage == Stage.Dying || stage == Stage.Concluded) return;
 
             if (Time.unscaledTime >= nextSearch) { nextSearch = Time.unscaledTime + 0.25f; Search(); }
             if (stage == Stage.Waiting && !placed)
@@ -154,7 +161,7 @@ namespace PikselytMod
                 if (gm.GameState != GameState.PAUSED) Seconds += Time.unscaledDeltaTime;
                 if (arena.Won || Current.IsDefeated) { stage = Stage.Won; wonAt = Time.time; Protect(true); }
             }
-            else if (stage == Stage.Won && Time.time - wonAt >= AfterWin) StartCoroutine(Return(Outcome.Won));
+            else if (stage == Stage.Won && Time.time - wonAt >= AfterWin) Conclude(Outcome.Won);
         }
 
         /// <summary>Przenosi Hornet z wejścia lokacji tuż przed arenę, z pełnym zdrowiem.</summary>
@@ -178,16 +185,54 @@ namespace PikselytMod
 
         private static void Protect(bool on) => PlayerData.instance.isInvincible = on;
 
-        // ---------- powrót ----------
+        // ---------- koniec walki i powrót ----------
 
-        private IEnumerator Return(Outcome outcome)
+        /// <summary>Zapisuje wynik i zostawia Hornet na arenie, dopóki gracz nie wybierze, co dalej. Przerwana walka wraca na ławkę od razu.</summary>
+        private void Conclude(Outcome outcome)
+        {
+            Boss boss = Current;
+            Log.Info("koniec walki: " + boss.Journal + ", " + outcome + ", czas " + Seconds.ToString("0.00") + ", trafienia " + Hits);
+            bool record = Seconds > 0 && Records.Add(boss, health, damage, outcome, Seconds, Hits);
+            dead = outcome == Outcome.Lost;
+            stage = Stage.Concluded;
+            if (outcome == Outcome.Left || Finished == null) { Leave(null); return; }
+            Protect(true);
+            PlayerData.instance.disablePause = true;
+            if (!dead)
+            {
+                HeroController.instance.IgnoreInput();
+                HeroController.instance.RelinquishControl();
+            }
+            try { Finished(boss, outcome, Seconds, Hits, record); }
+            catch (Exception e) { Log.Error("podsumowanie się nie pokazało: " + e); Leave(null); }
+        }
+
+        /// <summary>Kończy pobyt na arenie. Z następnym bossem rusza od razu do niego, bez pokazywania ławki.</summary>
+        public static void Leave(Boss next)
+        {
+            if (stage != Stage.Concluded) return;
+            chained = next != null;
+            instance.StartCoroutine(instance.LeaveFor(next));
+        }
+
+        private IEnumerator LeaveFor(Boss next)
+        {
+            yield return Return();
+            if (next == null) yield break;
+            float limit = Time.unscaledTime + BenchLimit;
+            while (WhyNot() != null && Time.unscaledTime < limit) yield return null;
+            TryStart(next);
+            chained = false;
+        }
+
+        private IEnumerator Return()
         {
             GameManager gm = GameManager.instance;
             HeroController hero = HeroController.instance;
             stage = Stage.Returning;
             Protect(true);
             hero.playerData.disablePause = true;
-            if (outcome != Outcome.Lost)
+            if (!dead)
             {
                 hero.IgnoreInput();
                 hero.RelinquishControl();
@@ -209,11 +254,7 @@ namespace PikselytMod
             yield return Arrived();
             gm.NextSceneWillActivate -= RestoreAgain;
             before.RestoreSilk();
-            Boss boss = Current;
             Forget();
-            Log.Info("koniec walki: " + boss.Journal + ", " + outcome + ", czas " + Seconds.ToString("0.00") + ", trafienia " + Hits);
-            bool record = Seconds > 0 && Records.Add(boss, health, damage, outcome, Seconds, Hits);
-            Finished?.Invoke(boss, outcome, Seconds, Hits, record);
         }
 
         /// <summary>Arena do ostatniej chwili dopisuje swój stan (otwarta brama, pokonany boss), więc wyłączamy ją i przywracamy postęp tuż przed nową lokacją.</summary>
@@ -278,9 +319,10 @@ namespace PikselytMod
             {
                 gm.cameraCtrl.FreezeInPlace(true);
                 Outcome outcome = stage == Stage.Won ? Outcome.Won : Outcome.Lost;
-                stage = Stage.Returning;
+                stage = Stage.Dying;
                 yield return new WaitForSeconds(waitTime);
-                instance.StartCoroutine(instance.Return(outcome == Outcome.Won ? Outcome.Won : Outcome.Lost));
+                instance.Conclude(outcome);
+                dead = true;
             }
         }
 
@@ -291,7 +333,7 @@ namespace PikselytMod
             private static bool Prefix()
             {
                 if (!Running || ownTransition) return true;
-                if (stage != Stage.Returning) instance.StartCoroutine(instance.Return(stage == Stage.Won ? Outcome.Won : Outcome.Left));
+                if (stage == Stage.Won || stage == Stage.Fighting || stage == Stage.Waiting) instance.Conclude(stage == Stage.Won ? Outcome.Won : Outcome.Left);
                 return false;
             }
         }
