@@ -25,7 +25,7 @@ namespace PikselytMod
 
             public static Waves Find(Boss boss)
             {
-                BattleScene s = Object.FindObjectsByType<BattleScene>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(x => x.setPDBoolOnEnd == boss.Defeated);
+                BattleScene s = Object.FindObjectsByType<BattleScene>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(x => boss.Defeated != null ? x.setPDBoolOnEnd == boss.Defeated : x.name == boss.DefeatedItem);
                 return s ? new Waves { scene = s } : null;
             }
 
@@ -36,18 +36,20 @@ namespace PikselytMod
         /// <summary>Arena sterowana własnym automatem PlayMaker.</summary>
         private class Automat : Arena
         {
-            private PlayMakerFSM fsm;
+            private PlayMakerFSM fsm, intro;
             private Boss boss;
 
             public static Automat Find(Boss boss)
             {
-                PlayMakerFSM f = Object.FindObjectsByType<PlayMakerFSM>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(x => x.name + "/" + x.FsmName == boss.Control);
-                return f ? new Automat { fsm = f, boss = boss } : null;
+                PlayMakerFSM[] all = Object.FindObjectsByType<PlayMakerFSM>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+                PlayMakerFSM Named(string name) => all.FirstOrDefault(x => x.name + "/" + x.FsmName == name);
+                PlayMakerFSM f = Named(boss.Control), i = Named(boss.Intro ?? boss.Control);
+                return f && i ? new Automat { fsm = f, intro = i, boss = boss } : null;
             }
 
-            private string State => fsm ? fsm.ActiveStateName : "";
-            public override bool Started => !string.IsNullOrEmpty(State) && !boss.Idle.Contains(State);
-            public override bool Won => boss.Over.Contains(State);
+            private static string State(PlayMakerFSM fsm) => fsm ? fsm.ActiveStateName : "";
+            public override bool Started => !string.IsNullOrEmpty(State(intro)) && !boss.Idle.Contains(State(intro));
+            public override bool Won => boss.Over.Contains(State(fsm));
         }
     }
 }

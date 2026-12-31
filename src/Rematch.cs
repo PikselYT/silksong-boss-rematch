@@ -42,12 +42,17 @@ namespace PikselytMod
         public static int UsedHealth => health;
         public static int UsedDamage => damage;
         private static Stage stage;
-        private static bool placed, dead;
+        private static bool placed, kicked, dead;
+        private const float KickDelay = 1.5f;
+        private static float placedAt;
         private static int health, damage; // ustawienia z chwili startu, zmiana w pauzie nie rusza trwającej walki
         private static Rematch instance;
         private static Snapshot before;
         private static bool ownTransition;
         private static readonly List<HealthManager> enemies = new List<HealthManager>();
+        private static readonly HashSet<string> seen = new HashSet<string>();
+        private const float DeadLongEnough = 1.5f;
+        private static float deadAt = -1, deadSince;
         private static Arena arena;
         private static readonly Dictionary<HealthManager, float> owed = new Dictionary<HealthManager, float>();
         private float nextSearch, wonAt, arrivedAt;
@@ -87,10 +92,10 @@ namespace PikselytMod
             Choices = Boss.Beaten().ToArray();
             Seconds = 0;
             Hits = 0;
-            enemies.Clear();
+            enemies.Clear(); seen.Clear(); deadAt = -1;
             arena = null;
             owed.Clear();
-            placed = false;
+            placed = kicked = false;
             health = boss.Final ? 100 : HealthPercent;
             damage = boss.Final ? 1 : DamageMultiplier;
             stage = Stage.Going;
@@ -151,6 +156,7 @@ namespace PikselytMod
                 else if (Time.unscaledTime - arrivedAt > PlaceLimit) { Log.Error("arena się nie wczytała, Hornet zostaje przy wejściu"); placed = true; }
             }
             if (arena == null) return;
+            if (stage == Stage.Waiting && placed && !kicked && Time.unscaledTime - placedAt > KickDelay) Kick();
             if (stage == Stage.Waiting && arena.Started)
             {
                 stage = Stage.Fighting;
@@ -159,7 +165,7 @@ namespace PikselytMod
             if (stage == Stage.Fighting)
             {
                 if (gm.GameState != GameState.PAUSED) Seconds += Time.unscaledDeltaTime;
-                if (arena.Won || Current.IsDefeated) { stage = Stage.Won; wonAt = Time.time; Protect(true); }
+                if (arena.Won || Current.TracksWin && Current.IsDefeated || AllDead()) { stage = Stage.Won; wonAt = Time.time; Protect(true); }
             }
             else if (stage == Stage.Won && Time.time - wonAt >= AfterWin) Conclude(Outcome.Won);
         }
@@ -168,19 +174,45 @@ namespace PikselytMod
         private static void Place()
         {
             placed = true;
+            placedAt = Time.unscaledTime;
             HeroController hero = HeroController.instance;
-            Vector3 ground = hero.FindGroundPoint(Current.Start, true);
+            Vector3 ground = Current.InAir ? (Vector3)Current.Start : hero.FindGroundPoint(Current.Start, true);
             hero.transform.position = new Vector3(ground.x, ground.y, hero.transform.position.z);
             hero.Body.linearVelocity = Vector2.zero;
             hero.MaxHealth();
             GameManager.instance.cameraCtrl.SnapTo(ground.x, ground.y);
         }
 
+        /// <summary>Budzi bossa, który inaczej czekałby na rozmowę.</summary>
+        private static void Kick()
+        {
+            kicked = true;
+            if (Current.Kick == null) return;
+            string[] way = Current.Kick.Split('/');
+            PlayMakerFSM fsm = FindObjectsByType<PlayMakerFSM>(FindObjectsSortMode.None).FirstOrDefault(f => f.name == way[0] && f.FsmName == way[1]);
+            if (fsm) fsm.SetState(way[2]);
+            else Log.Error("nie ma automatu " + Current.Kick);
+        }
+
         private static void Search()
         {
             arena = arena ?? Arena.Find(Current);
             foreach (HealthManager h in FindObjectsByType<HealthManager>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (Current.Enemies.Contains(h.name) && !enemies.Contains(h)) enemies.Add(h);
+                if (Current.Enemies.Contains(h.name) && !enemies.Contains(h)) { enemies.Add(h); seen.Add(h.name); }
+        }
+
+        /// <summary>
+        /// Część aren zapisuje wygraną dopiero po scence albo zebraniu nagrody. Wystarczy więc, że wszyscy bossowie nie żyją od chwili.
+        /// Liczy się czas ostatniej śmierci, bez tego czekania.
+        /// </summary>
+        private bool AllDead()
+        {
+            bool dead = !Current.Revives && Current.Enemies.All(seen.Contains) && enemies.All(h => !h || h.isDead);
+            if (!dead) { deadAt = -1; return false; }
+            if (deadAt < 0) { deadAt = Seconds; deadSince = Time.time; }
+            if (Time.time - deadSince < DeadLongEnough) return false;
+            Seconds = deadAt;
+            return true;
         }
 
         private static void Protect(bool on) => PlayerData.instance.isInvincible = on;
@@ -282,7 +314,7 @@ namespace PikselytMod
             before = null;
             Current = null;
             arena = null;
-            enemies.Clear();
+            enemies.Clear(); seen.Clear(); deadAt = -1;
             owed.Clear();
             SaveGuard.Blocked = false;
         }
