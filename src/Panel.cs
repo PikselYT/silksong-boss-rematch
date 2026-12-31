@@ -179,6 +179,7 @@ namespace PikselytMod
             if (on && bosses.Count == 0) return;
             if (on) Ui.PlaySubmit(); else Ui.PlayCancel();
             list.Setup.Show(on);
+            readyAt = Time.unscaledTime + 0.15f; // to samo naciśnięcie nie zaczyna od razu walki ani nie zamyka listy
             list.Draw(bosses, selected);
         }
 
@@ -250,7 +251,20 @@ namespace PikselytMod
         {
             if (what == Texts.T.Leave) Ui.PlayCancel(); else Ui.PlaySubmit();
             if (what == Texts.T.Other) OpenList(From.Summary);
-            else Rematch.Leave(what == Texts.T.Again ? last : null);
+            else
+            {
+                if (what == Texts.T.Again) UseSame();
+                Rematch.Leave(what == Texts.T.Again ? last : null);
+            }
+        }
+
+        /// <summary>„Powtórz” to ta sama walka co w podsumowaniu, także gdy ustawienia zmieniły się potem na liście.</summary>
+        private void UseSame()
+        {
+            Kind.Value = Rematch.NoHit ? FightKind.BezTrafienia : FightKind.Zwykla;
+            if (last.Final) return;
+            Health.Value = (BossHealth)Rematch.UsedHealth;
+            if (!Rematch.NoHit) Damage.Value = (BossDamage)Rematch.UsedDamage;
         }
 
         // ---------- lista ----------

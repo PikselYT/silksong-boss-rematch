@@ -83,8 +83,8 @@ You change the fight type, health and damage right after picking a boss. The sam
 | Setting | Values | What it does |
 |---|---|---|
 | **Fight Type** | Normal fight, No hit | In a no-hit fight, the first hit ends the attempt at once. On the list, `Tab`, LB, L1 or a click also switches the type. |
-| **Boss Health** | 100%, 150%, 200%, 300% | How much health the boss has in a rematch. Fight phases scale with it. |
-| **Boss Damage** | +0, +1, +2, +3 | How many extra masks a boss hit takes in a normal fight. |
+| **Boss Health** | 100%, 150%, 200%, 300% | How much health the boss has in a rematch. Fight phases scale with it. Final bosses always have 100%. |
+| **Boss Damage** | +0, +1, +2, +3 | How many extra masks a boss hit takes in a normal fight. Not for final bosses. |
 
 The mod keeps your fastest win against every boss: separately for each combination of health and damage in a normal fight, and for each health setting in a no-hit fight. The list shows all records of the chosen type at once. Records are separate for each save slot. They are kept in `BepInEx\config\pikselyt.silksong.bosses.rekordy.txt`, not in the game save.
 

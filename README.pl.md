@@ -83,8 +83,8 @@ Rodzaj walki, zdrowie i obrażenia zmienisz od razu po wybraniu bossa. Te same u
 | Ustawienie | Wartości | Co robi |
 |---|---|---|
 | **Rodzaj walki** | Zwykła walka, Bez trafienia | W walce bez trafienia pierwszy cios od razu kończy próbę. Na liście rodzaj przełącza też `Tab`, LB, L1 albo kliknięcie. |
-| **Zdrowie bossa** | 100%, 150%, 200%, 300% | Ile zdrowia ma boss w powtórce. Fazy walki przesuwają się razem z nim. |
-| **Obrażenia bossa** | +0, +1, +2, +3 | O ile masek więcej zabiera cios bossa w zwykłej walce. |
+| **Zdrowie bossa** | 100%, 150%, 200%, 300% | Ile zdrowia ma boss w powtórce. Fazy walki przesuwają się razem z nim. Końcowi bossowie mają zawsze 100%. |
+| **Obrażenia bossa** | +0, +1, +2, +3 | O ile masek więcej zabiera cios bossa w zwykłej walce. Nie dotyczy końcowych bossów. |
 
 Mod zapamiętuje najszybszą wygraną z każdym bossem: w zwykłej walce osobno dla każdego połączenia zdrowia i obrażeń, w walce bez trafienia osobno dla każdego zdrowia. Lista pokazuje naraz wszystkie rekordy wybranego rodzaju walki. Rekordy są osobne dla każdego miejsca zapisu. Leżą w pliku `BepInEx\config\pikselyt.silksong.bosses.rekordy.txt`, a nie w zapisie gry.
 
