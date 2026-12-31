@@ -6,9 +6,12 @@ Mod do gry Hollow Knight: Silksong. Pozwala jeszcze raz stanąć do walki z boss
 
 ## Jak walczyć
 
-1. Usiądź na ławce i naciśnij **F7**.
-2. Strzałkami wybierz walkę, Enter zaczyna, Esc zamyka listę.
-3. Dojdź do bossa. Czas rusza razem z walką, a życie się wtedy uzupełnia.
+1. Usiądź na ławce i wybierz **Walki z bossami** w menu pauzy albo naciśnij **F7**.
+2. Wybierz ikonę bossa, padem, klawiaturą albo myszą. Obok widać portret, opis i Twoje wyniki przy każdym ustawieniu trudności.
+3. Zaczynasz tuż przed areną, z pełnym życiem. Czas rusza razem z walką.
+4. Po walce jest podsumowanie: **Powtórz**, **Wybierz innego bossa** albo **Wyjdź**.
+
+Rekordy (najlepszy czas, najlepszy czas bez trafienia, wygrane) są w osobnym pliku `BepInEx\config\pikselyt.silksong.bosses.rekordy.txt`, a nie w zapisie gry.
 
 Wygrana, śmierć i wyjście z areny kończą powtórkę. Nie tracisz paciorków i nie dostajesz drugi raz nagród.
 

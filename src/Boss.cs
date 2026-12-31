@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using UnityEngine;
 
 namespace PikselytMod
 {
@@ -25,32 +26,30 @@ namespace PikselytMod
         public string[] Rooms;
         /// <summary>Końcowych bossów nie skalujemy.</summary>
         public bool Final;
+        /// <summary>Miejsce tuż przed areną, w którym Hornet zaczyna. Wchodząc dalej, sama uruchamia walkę.</summary>
+        public Vector2 Start;
 
         public static readonly Boss[] All =
         {
             // Arena sterowana jednym automatem.
-            new Boss { Journal = "Splinter Queen", Scene = "Shellwood_18", Gate = "left1", Defeated = "defeatedSplinterQueen",
+            new Boss { Journal = "Splinter Queen", Scene = "Shellwood_18", Gate = "left1", Start = new Vector2(38, 9), Defeated = "defeatedSplinterQueen",
                 Encountered = new[] { "encounteredSplinterQueen" }, Enemies = new[] { "Splinter Queen" },
                 Control = "Boss Scene/Battle Control", Idle = new[] { "Pause", "Init", "Idle", "Start Tension" }, Over = new[] { "Defeat Pause", "End" }, Rooms = new[] { "Shellwood_18" } },
             // Zamknięta arena z falami (BattleScene).
-            new Boss { Journal = "Slab Fly Broodmother", Scene = "Slab_16b", Gate = "left1", Defeated = "defeatedBroodMother",
+            new Boss { Journal = "Slab Fly Broodmother", Scene = "Slab_16b", Gate = "left1", Start = new Vector2(65.6f, 10.2f), Defeated = "defeatedBroodMother",
                 Enemies = new[] { "Slab Fly Broodmother" }, Rooms = new[] { "Slab_16b" } },
             // Dwóch przeciwników w osobno dogrywanej scenie.
-            new Boss { Journal = "Clockwork Dancer", Scene = "Cog_Dancers", Gate = "right1", Defeated = "defeatedCogworkDancers",
+            new Boss { Journal = "Clockwork Dancer", Scene = "Cog_Dancers", Gate = "right1", Start = new Vector2(52, 9), Defeated = "defeatedCogworkDancers",
                 Encountered = new[] { "encounteredCogworkDancers" }, Hiding = new[] { "blackThreadWorld" }, Enemies = new[] { "Dancer A", "Dancer B" },
                 Control = "Dancer Control/Control", Idle = new[] { "Init", "Deactivate Positions", "Encountered?", "Dormant" }, Over = new[] { "Final Kill", "End" }, Rooms = new[] { "Cog_Dancers", "Cog_Dancers_boss" } }
         };
 
         public static IEnumerable<Boss> Beaten() => All.Where(b => b.IsDefeated);
 
-        public string Name
-        {
-            get
-            {
-                EnemyJournalRecord record = EnemyJournalManager.GetRecord(Journal);
-                return record ? record.DisplayName.ToString() : Journal;
-            }
-        }
+        /// <summary>Wpis w dzienniku łowcy: ikona, portret, imię i opis w języku gry.</summary>
+        public EnemyJournalRecord Entry => EnemyJournalManager.GetRecord(Journal);
+
+        public string Name => Entry ? Entry.DisplayName.ToString() : Journal;
 
         public bool IsDefeated
         {

@@ -59,23 +59,17 @@ Grand Mother Silk i Lost Lace. Zapis pamięta tylko, że gracz ich spotkał, a w
 
 Świat po zmianie w akcie 3 chowa niektóre areny. Tancerze wymagali wyłączenia pola `blackThreadWorld` na czas walki. Inni bossowie mogą mieć w tym akcie zmienioną wersję i trzeba to sprawdzać po kolei.
 
-## Gdzie wybierać walkę
+## Ustalone z właścicielem
 
-Prototyp ma listę pod klawiszem F7, tylko na klawiaturę. Docelowo proponowana jest **pozycja „Walki z bossami” w menu pauzy, widoczna na ławce**. Działa wtedy mysz i pad, nie trzeba pamiętać klawisza, a wygląd bierze się z menu gry.
-
-## Do decyzji
-
-1. Czy „podstawowy przeciwnik” to zwykła wersja bossa, jak przyjęto, czy zwykli przeciwnicy z lokacji? Prototyp niczego tu nie zamyka.
-2. Menu pauzy czy klawisz?
-3. Droga na arenę pieszo, jak teraz, czy start tuż przy bossie?
-4. Czy życie ma się uzupełniać na początku walki, jak teraz?
-5. Czy stopnie są dobre: zdrowie 100, 150, 200 i 300%, obrażenia x1, x2 i x3?
-6. Czy zapisywać rekordy czasu i walki bez trafienia? Trafiłyby do osobnego pliku, nie do zapisu gry.
-7. Czy brać się za wspomnienia i końcowych bossów?
+- Lista jest w menu pauzy na ławce, wybór po ikonach, obok portret i wyniki. Skrót F7 zostaje.
+- Po wygranej i przegranej jest podsumowanie: powtórz, inny boss, wyjdź. Po ucieczce z areny tylko krótki napis.
+- Start tuż przed areną, z pełnym życiem. Rekordy w osobnym pliku, dla każdego miejsca zapisu i ustawienia trudności.
+- „Podstawowy przeciwnik" to na razie zwykła wersja bossa.
 
 ## Niesprawdzone
 
-- Prawdziwa klawiatura: czy strzałki i Esc na otwartej liście nie ruszają też gry. Test wybierał walkę z kodu. Pad nie jest obsłużony.
+- Prawdziwy pad i klawiatura. W teście naciśnięcia były symulowane.
+- Mysz na liście i w podsumowaniu.
 - Zapis na dysk po walce. W testach zapis blokował też viewer, więc porównany był stan w pamięci.
 - Wyjście do menu i pauza w czasie walki, tryb stalowej duszy, osiągnięcia.
 - Zapisy z wcześniejszych aktów. Testy szły na zapisie 107% w akcie 3.

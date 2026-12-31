@@ -28,16 +28,24 @@ namespace PikselytMod
         public static int Hits { get; private set; }
         public static bool Running => stage != Stage.None;
         public static bool Clock => stage == Stage.Fighting || stage == Stage.Won;
-        public static event Action<Boss, Outcome, float, int> Finished;
+        /// <summary>Zasłona ekranu: od wyruszenia do chwili, gdy Hornet stoi już przed areną.</summary>
+        public static bool Hidden => stage == Stage.Going || stage == Stage.Waiting && !placed;
+        /// <summary>Boss, wynik, czas, trafienia, nowy rekord.</summary>
+        public static event Action<Boss, Outcome, float, int, bool> Finished;
 
+        private const float PlaceLimit = 10f;
+        public static int UsedHealth => health;
+        public static int UsedDamage => damage;
         private static Stage stage;
+        private static bool placed;
+        private static int health, damage; // ustawienia z chwili startu, zmiana w pauzie nie rusza trwającej walki
         private static Rematch instance;
         private static Snapshot before;
         private static bool ownTransition;
         private static readonly List<HealthManager> enemies = new List<HealthManager>();
         private static Arena arena;
         private static readonly Dictionary<HealthManager, float> owed = new Dictionary<HealthManager, float>();
-        private float nextSearch, wonAt;
+        private float nextSearch, wonAt, arrivedAt;
 
         public static void Install(Harmony harmony)
         {
@@ -75,6 +83,9 @@ namespace PikselytMod
             enemies.Clear();
             arena = null;
             owed.Clear();
+            placed = false;
+            health = boss.Final ? 100 : HealthPercent;
+            damage = boss.Final ? 1 : DamageMultiplier;
             stage = Stage.Going;
             instance.StartCoroutine(instance.Go());
             return true;
@@ -116,7 +127,7 @@ namespace PikselytMod
                 yield break;
             }
             yield return Arrived();
-            if (stage == Stage.Going) stage = Stage.Waiting;
+            if (stage == Stage.Going) { arrivedAt = Time.unscaledTime; stage = Stage.Waiting; }
         }
 
         private void Update()
@@ -127,6 +138,11 @@ namespace PikselytMod
             if (stage == Stage.Going) return;
 
             if (Time.unscaledTime >= nextSearch) { nextSearch = Time.unscaledTime + 0.25f; Search(); }
+            if (stage == Stage.Waiting && !placed)
+            {
+                if (arena != null) Place();
+                else if (Time.unscaledTime - arrivedAt > PlaceLimit) { Log.Error("arena się nie wczytała, Hornet zostaje przy wejściu"); placed = true; }
+            }
             if (arena == null) return;
             if (stage == Stage.Waiting && arena.Started)
             {
@@ -139,6 +155,18 @@ namespace PikselytMod
                 if (arena.Won || Current.IsDefeated) { stage = Stage.Won; wonAt = Time.time; Protect(true); }
             }
             else if (stage == Stage.Won && Time.time - wonAt >= AfterWin) StartCoroutine(Return(Outcome.Won));
+        }
+
+        /// <summary>Przenosi Hornet z wejścia lokacji tuż przed arenę, z pełnym zdrowiem.</summary>
+        private static void Place()
+        {
+            placed = true;
+            HeroController hero = HeroController.instance;
+            Vector3 ground = hero.FindGroundPoint(Current.Start, true);
+            hero.transform.position = new Vector3(ground.x, ground.y, hero.transform.position.z);
+            hero.Body.linearVelocity = Vector2.zero;
+            hero.MaxHealth();
+            GameManager.instance.cameraCtrl.SnapTo(ground.x, ground.y);
         }
 
         private static void Search()
@@ -184,7 +212,8 @@ namespace PikselytMod
             Boss boss = Current;
             Forget();
             Log.Info("koniec walki: " + boss.Journal + ", " + outcome + ", czas " + Seconds.ToString("0.00") + ", trafienia " + Hits);
-            Finished?.Invoke(boss, outcome, Seconds, Hits);
+            bool record = Seconds > 0 && Records.Add(boss, health, damage, outcome, Seconds, Hits);
+            Finished?.Invoke(boss, outcome, Seconds, Hits, record);
         }
 
         /// <summary>Arena do ostatniej chwili dopisuje swój stan (otwarta brama, pokonany boss), więc wyłączamy ją i przywracamy postęp tuż przed nową lokacją.</summary>
@@ -276,9 +305,9 @@ namespace PikselytMod
         {
             private static void Postfix(HealthManager __instance, ref HitInstance __result)
             {
-                if (!Running || Current.Final || HealthPercent == 100 || __result.DamageDealt <= 0 || !enemies.Contains(__instance)) return;
+                if (!Running || health == 100 || __result.DamageDealt <= 0 || !enemies.Contains(__instance)) return;
                 owed.TryGetValue(__instance, out float rest);
-                float exact = __result.DamageDealt * 100f / HealthPercent + rest;
+                float exact = __result.DamageDealt * 100f / health + rest;
                 int dealt = Mathf.Max(1, Mathf.FloorToInt(exact));
                 owed[__instance] = exact - dealt;
                 __result.DamageDealt = dealt;
@@ -290,7 +319,7 @@ namespace PikselytMod
         {
             private static void Prefix(ref int damageAmount, HazardType hazardType)
             {
-                if (Running && !Current.Final && damageAmount > 0 && hazardType == HazardType.ENEMY) damageAmount *= DamageMultiplier;
+                if (Running && damageAmount > 0 && hazardType == HazardType.ENEMY) damageAmount *= damage;
             }
         }
 

@@ -15,7 +15,7 @@ namespace PikselytMod
         private void Awake()
         {
             // Bez działającej ochrony zapisu walki nie mogą ruszyć.
-            if (Start("ochrona zapisu", () => SaveGuard.Install(harmony)) && Start("walki", () => Rematch.Install(harmony))) Start("lista i licznik", StartPanel);
+            if (Start("ochrona zapisu", () => SaveGuard.Install(harmony)) && Start("walki", () => Rematch.Install(harmony))) { if (Start("lista i licznik", StartPanel)) Start("menu pauzy", () => PauseEntry.Install(harmony)); }
             PatchCheck.Watch(harmony);
             Log.Info("załadowany, wersja " + ModInfo.Wersja);
         }
