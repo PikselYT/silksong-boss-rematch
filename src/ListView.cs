@@ -156,7 +156,7 @@ namespace PikselytMod
             Record r = all.FirstOrDefault(x => x.Health == health && x.Damage == damage);
             string text = Ui.OrDash(r?.Best ?? 0) + "  /  " + Ui.OrDash(r?.BestClean ?? 0);
             if (health == HealthOf(boss) && damage == DamageOf(boss)) return "<color=#FFCC59>" + text + "</color>";
-            return r == null ? Dim(text) : text;
+            return r == null || r.Wins == 0 ? Dim(text) : text;
         }
 
         private static string Dim(string text) => "<color=#9E9992>" + text + "</color>";

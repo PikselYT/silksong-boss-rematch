@@ -58,7 +58,7 @@ Open the shared installer again. Settings and records stay.
 
 ## Removing
 
-Untick the mod in the shared installer. Its settings and records are removed too. You can also run `Odinstaluj.bat` in `BepInEx\plugins\SilksongBosses` in the game folder; it removes the settings and leaves the file with records. The mod does not replace game files.
+Untick the mod in the shared installer. Its settings and records are removed too. You can also run `Odinstaluj.bat` in `BepInEx\plugins\SilksongBosses` in the game folder. The mod does not replace game files.
 
 ## Other mods
 

@@ -58,7 +58,7 @@ Otwórz wspólny instalator jeszcze raz. Ustawienia i rekordy zostają.
 
 ## Usuwanie
 
-Odznacz mod we wspólnym instalatorze. Znikają też jego ustawienia i rekordy. Możesz też uruchomić `Odinstaluj.bat` w folderze `BepInEx\plugins\SilksongBosses` w grze: usuwa ustawienia, a plik z rekordami zostawia. Mod nie podmienia plików gry.
+Odznacz mod we wspólnym instalatorze. Znikają też jego ustawienia i rekordy. Możesz też uruchomić `Odinstaluj.bat` w folderze `BepInEx\plugins\SilksongBosses` w grze. Mod nie podmienia plików gry.
 
 ## Inne mody
 
